@@ -26,8 +26,8 @@ export class ChatState {
   /** supabase = Supabase Service (für users und channels) */
   private supabase = inject(Supabase);
 
-  /** activeChat = Signal mit dem aktuell offenen Chat, Start: null (kein Chat offen) */
-  activeChat = signal<ActiveChat | null>({ type: 'channel', channelId: 1 });
+  /** activeChat = Signal mit dem aktuell offenen Chat, Start: Channel "Willkommen" */
+  activeChat = signal<ActiveChat | null>({ type: 'channel', channelId: this.supabase.welcomeChannelId });
 
   /** previousChat = Signal mit dem zuletzt offenen Chat, Start: null */
   previousChat = signal<ActiveChat | null>(null);

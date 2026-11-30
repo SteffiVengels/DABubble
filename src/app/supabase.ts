@@ -36,6 +36,9 @@ export class Supabase {
   /** guestEmail = E-Mail vom Gast-Account */
   guestEmail = 'gast@dabubble.de';
 
+  /** welcomeChannelId = ID vom Channel "Willkommen", in den jeder neue User kommt */
+  welcomeChannelId = 1;
+
   /** directMessageUsers = filtere users */
   directMessageUsers = computed(() =>
     this.users().filter(user =>
@@ -101,6 +104,8 @@ export class Supabase {
     await this.stopRealtime();
     /** wenn (User ID ist nicht null) dann */
     if (userId) {
+      /** warte auf Funktion ensureGoogleProfile() (legt Profil an, falls Google-User neu ist) */
+      await this.ensureGoogleProfile();
       /** führe Funktion subscribeToUsers() aus */
       this.subscribeToUsers();
       /** führe Funktion subscribeToChannels() aus */
@@ -144,6 +149,69 @@ export class Supabase {
   async signInAsGuest() {
     /** gib zurück: Funktion signIn(Gast-E-Mail, Gast-Passwort) */
     return this.signIn(this.guestEmail, 'dabubblegast');
+  }
+
+  /**
+   * Startet den Google-Login. Der Browser wird zu Google weitergeleitet und kommt danach auf /messenger zurück.
+   * Starts the Google login. The browser is redirected to Google and returns to /messenger afterwards.
+   *
+   * @returns `true`, wenn die Weiterleitung gestartet wurde, sonst `false`. / `true` if the redirect was started, otherwise `false`.
+   */
+  async signInWithGoogle() {
+    /** error = warte auf: anmelden mit OAuth */
+    const { error } = await this.supabase.auth.signInWithOAuth({
+      /** provider = 'google' (Anbieter ist Google) */
+      provider: 'google',
+      /** redirectTo = nach dem Login zurück zu <eigene Adresse>/messenger */
+      options: { redirectTo: `${window.location.origin}/messenger` },
+    });
+    /** wenn (error ist vorhanden) dann */
+    if (error) {
+      /** zeige Fehler in Konsole */
+      console.error('Error signing in with Google:', error);
+      /** gib false zurück */
+      return false;
+    }
+    /** gib true zurück */
+    return true;
+  }
+
+  /**
+   * Legt beim ersten Google-Login das Profil in der users-Tabelle an (Name und Bild kommen von Google).
+   * Creates the profile in the users table on the first Google login (name and picture come from Google).
+   */
+  private async ensureGoogleProfile() {
+    /** data = warte auf: hole eingeloggten Auth-User */
+    const { data } = await this.supabase.auth.getUser();
+    /** authUser = User aus data */
+    const authUser = data.user;
+    /** providers = Liste aller Login-Arten vom User (z. B. ['email', 'google']), sonst leere Liste */
+    const providers: string[] = authUser?.app_metadata['providers'] ?? [];
+    /** wenn (kein authUser oder (Google ist nicht in providers)) dann beende Funktion */
+    if (!authUser || !providers.includes('google')) return;
+    /** existing = warte auf: aus Tabelle users die id auswählen, wo (id ist gleich authUser ID), höchstens ein Eintrag */
+    const { data: existing } = await this.supabase
+      .from('users')
+      .select('id')
+      .eq('id', authUser.id)
+      .maybeSingle();
+    /** wenn (Profil gibt es schon) dann beende Funktion */
+    if (existing) return;
+    /** meta = Zusatzdaten von Google (Name, Bild, ...) */
+    const meta = authUser.user_metadata;
+    /** warte auf Funktion addUser(neues Profil) */
+    await this.addUser({
+      /** id = ID vom Auth-User */
+      id: authUser.id,
+      /** name = voller Name von Google, sonst E-Mail */
+      name: meta['full_name'] ?? meta['name'] ?? authUser.email ?? 'Neuer User',
+      /** email = E-Mail von Google, sonst leer */
+      email: authUser.email ?? '',
+      /** privacy_policy = true (Google-Login gilt als Zustimmung) */
+      privacy_policy: true,
+      /** avatar = Profilbild von Google, sonst Platzhalter-Bild */
+      avatar: meta['avatar_url'] ?? meta['picture'] ?? '/img/person.png',
+    });
   }
 
   /**
@@ -403,8 +471,25 @@ export class Supabase {
       /** gib null zurück */
       return null;
     }
+    /** warte auf Funktion joinWelcomeChannel(User ID) (neuer User kommt in "Willkommen") */
+    await this.joinWelcomeChannel(user.id);
     /** gib ersten Eintrag aus data zurück */
     return data[0];
+  }
+
+  /**
+   * Trägt einen User als Mitglied in den Channel "Willkommen" ein.
+   * Adds a user as a member of the "Willkommen" channel.
+   *
+   * @param userId - ID des Users. / ID of the user.
+   */
+  private async joinWelcomeChannel(userId: string) {
+    /** error = warte auf: in Tabelle channel_members die Zeile { Willkommen-ID, User ID } einfügen */
+    const { error } = await this.supabase
+      .from('channel_members')
+      .insert({ channel_id: this.welcomeChannelId, user_id: userId });
+    /** wenn (error ist vorhanden) zeige Fehler in Konsole */
+    if (error) console.error('Error joining welcome channel:', error);
   }
 
   /**

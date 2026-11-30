@@ -57,4 +57,15 @@ export class LogIn {
     /** wenn (user ist vorhanden) gehe zu /messenger */
     if (user) this.router.navigate(['/messenger']);
   }
+
+  /**
+   * Startet den Google-Login (Weiterleitung zu Google, danach zurück zum Messenger).
+   * Starts the Google login (redirect to Google, then back to the messenger).
+   */
+  async googleLogin() {
+    /** started = warte auf: signInWithGoogle() */
+    const started = await this.dbService.signInWithGoogle();
+    /** loginError = true, wenn Weiterleitung nicht gestartet wurde, sonst false */
+    this.loginError.set(!started);
+  }
 }
