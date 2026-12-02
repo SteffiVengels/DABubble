@@ -43,4 +43,12 @@
 
 <app-message-input [placeholder]="'Nachricht an ' + user.name" [sendMessage]="sendDirectMessage" />
 
+} @else if (chatState.activeChatType() === 'newMessage') {
+
+<app-nm-header/>
+
+<div class="placeholder-div"></div>
+
+<app-message-input [placeholder]="'Starte eine neue Nachricht'" [sendMessage]="sendNewMessage" />
+
 }

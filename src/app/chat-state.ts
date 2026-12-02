@@ -12,7 +12,8 @@ export type ActiveChat =
   /** Channel-Chat: type ist 'channel', dazu die ID vom Channel */
   | { type: 'channel'; channelId: number }
   /** Direktnachricht: type ist 'directMessage', dazu die ID vom Gesprächspartner */
-  | { type: 'directMessage'; userId: string };
+  | { type: 'directMessage'; userId: string }
+  | { type: 'newMessage' };
 
 /**
  * Hält den Zustand, welcher Chat offen ist – geteilt zwischen allen Komponenten.
@@ -95,6 +96,7 @@ export class ChatState {
         message.parent_id === null
       );
     }
+    if (chat.type !== 'directMessage') return [];
     /** conversation = Funktion findConversation(ID vom Gesprächspartner) */
     const conversation = this.supabase.findConversation(chat.userId);
     /** wenn (noch kein Gespräch vorhanden) dann gib leere Liste zurück */
@@ -134,6 +136,10 @@ export class ChatState {
   openDirectMessage(userId: string) {
     /** openChat mit (type 'directMessage', userId) aufrufen */
     this.openChat({ type: 'directMessage', userId });
+  }
+
+  openNewMessage() {
+    this.openChat({ type: 'newMessage' })
   }
 
   /**
@@ -180,6 +186,7 @@ export class ChatState {
     /** wenn beide Direktnachrichten sind, dann userIds vergleichen */
     if (a.type === 'directMessage' && b.type === 'directMessage') return a.userId === b.userId;
     /** sonst unterschiedlicher Typ, also nicht gleich */
+    if (a.type === 'newMessage' && b.type === 'newMessage') return true;
     return false;
   }
 }

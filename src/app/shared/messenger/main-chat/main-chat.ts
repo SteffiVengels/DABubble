@@ -6,6 +6,7 @@ import { ChannelHeader } from '../chat/channel-header/channel-header';
 import { DmHeader } from '../chat/dm-header/dm-header';
 import { MessageList } from '../chat/message-list/message-list';
 import { MessageInput } from '../chat/message-input/message-input';
+import { NmHeader } from '../chat/nm-header/nm-header';
 
 /**
  * Hauptbereich des Messengers: setzt Kopf, Nachrichtenliste und Eingabefeld für Channel oder Direktnachricht zusammen.
@@ -15,7 +16,7 @@ import { MessageInput } from '../chat/message-input/message-input';
  */
 @Component({
   selector: 'app-main-chat',
-  imports: [ChannelHeader, DmHeader, MessageList, MessageInput],
+  imports: [ChannelHeader, DmHeader, MessageList, MessageInput, NmHeader],
   templateUrl: './main-chat.html',
   styleUrl: './main-chat.scss',
 })
@@ -63,6 +64,10 @@ export class MainChat {
     /** gib zurück: warte auf addMessage(Text, kein Channel, Gesprächs-ID) */
     return this.supabase.addMessage(text, null, conversationId);
   };
+
+  sendNewMessage = async (text:string): Promise<boolean> => {
+    return true;
+  }
 
   /**
    * Sucht den Namen zu einer User-ID (für den Text im leeren Channel).

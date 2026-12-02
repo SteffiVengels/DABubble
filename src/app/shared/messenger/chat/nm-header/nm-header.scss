@@ -1,0 +1,25 @@
+@use '../../chat-head';
+@use '../../member-search';
+
+.chat-head {
+    flex-direction: column;
+    gap: 20px;
+}
+
+.title {
+    font-weight: 700;
+    font-size: 1.5rem;
+}
+
+input {
+    border: none;
+    outline: none;
+    width: 100%;
+    font-family: "Nunito";
+    font-size: 1.125rem;
+}
+
+.input {
+    padding: 15px 20px;
+}
+
