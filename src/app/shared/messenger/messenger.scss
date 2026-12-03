@@ -33,7 +33,7 @@ header {
     display: flex;
     align-items: center;
     justify-content: flex-end;
-    flex: 4;
+    flex: 0 0 clamp(300px, 26%, 485px);
 
     .profile-name {
         font-family: 'Nunito';
@@ -105,6 +105,7 @@ header {
     >nav {
         display: flex;
         flex: 0 0 clamp(250px, 20%, 366px);
+        min-width: 0;
     }
 
     >main {
@@ -116,6 +117,13 @@ header {
     >aside {
         display: flex;
         flex: 0 0 clamp(300px, 26%, 485px);
+        min-width: 0;
+    }
+}
+
+@media (max-width: 1400px) {
+    .messenger.thread-open>nav {
+        display: none;
     }
 }
 

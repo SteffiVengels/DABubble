@@ -4,7 +4,8 @@
 <div class="chat-head">
     <div class="panel-anchor">
         <button class="edit-channel" (click)="openPanel.set('editChannel')">
-            <span class="hashtag-icon"></span> {{ channel().name }}
+            <span class="hashtag-icon"></span>
+            <span class="channel-name">{{ channel().name }}</span>
             <span class="arrow-down"></span>
         </button>
         @if (openPanel() === 'editChannel') {
@@ -70,10 +71,10 @@
     </div>
     <div class="members">
         <div class="panel-anchor">
-            <button class="show-members" (click)="openPanel.set('showMembers')">
+            <button class="show-members" (click)="openPanel.set('showMembers')" aria-label="Mitglieder anzeigen">
                 <div class="show-members-wrapper">
-                    @for (user of channelMembers(); track user.id) {
-                    <img class="avatar" [src]="user.avatar" alt="Profilbild">
+                    @for (user of visibleMembers(); track user.id) {
+                    <img class="avatar" [src]="user.avatar" [alt]="user.name">
                     }
                 </div>
                 <p>{{ channelMembers().length }}</p>

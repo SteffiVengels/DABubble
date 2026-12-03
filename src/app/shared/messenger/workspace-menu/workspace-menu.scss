@@ -6,6 +6,7 @@
     border-radius: 30px;
     padding: 32px 30px;
     width: 100%;
+    min-width: 0;
     display: flex;
     flex-direction: column;
     overflow-y: hidden;
@@ -43,6 +44,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
+    flex-shrink: 0;
 
     &:hover {
         background-image: url('/img/icons/edit_square_hover.png');
@@ -126,6 +128,14 @@
     font-weight: 400;
     background-color: transparent;
     color: black;
+    max-width: calc(100% - 13px);
+
+    >p {
+        min-width: 0;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
 
     &:hover {
         background-color: var(--bg-color);
@@ -152,6 +162,7 @@
     background-size: contain;
     height: 20px;
     width: 20px;
+    flex-shrink: 0;
 
 }
 
@@ -212,6 +223,7 @@
         background-size: contain;
         height: 20px;
         width: 20px;
+        flex-shrink: 0;
     }
 
     &:hover {
@@ -271,4 +283,14 @@
     min-height: 0;
     overflow-y: auto;
     padding-right: 14px;
+}
+
+@media screen and (max-width: 1400px) {
+    :host {
+        padding: 20px;
+    }
+
+    .direct-message {
+        margin-left: 0;
+    }
 }

@@ -105,8 +105,9 @@
 
 .message-top {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 20px;
+    gap: 4px 20px;
 }
 
 .message-name {
@@ -126,6 +127,7 @@
     font-size: 0.875rem;
     font-weight: 400;
     color: var(--text-grey);
+    white-space: nowrap;
 }
 
 .message-content {
@@ -416,4 +418,14 @@
     display: flex;
     align-items: center;
     gap: 20px;
+}
+
+@media screen and (max-width: 1400px) {
+    .message-own {
+        padding: 10px 32px;
+    }
+
+    .message {
+        padding: 10px 32px;
+    }
 }

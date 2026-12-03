@@ -1,4 +1,4 @@
-import { Component, inject, viewChild } from '@angular/core';
+import { Component, inject, signal, viewChild } from '@angular/core';
 import { WorkspaceMenu } from './workspace-menu/workspace-menu';
 import { MainChat } from './main-chat/main-chat';
 import { Threads } from './threads/threads';
@@ -16,14 +16,44 @@ import { User } from '../interfaces/user';
   styleUrl: './messenger.scss',
 })
 export class Messenger {
-  /** isOpen = ob das Menü offen ist, Start: true */
-  isOpen = true;
+  /** isOpen = Signal, ob das Workspace-Menü offen ist, Start: true */
+  isOpen = signal(true);
   /** supabase = Supabase Service */
   supabase = inject(Supabase);
   /** router = Angular Router für die Weiterleitung */
   router = inject(Router);
   /** chatState = ChatState Service (welcher Chat offen ist) */
   chatState = inject(ChatState);
+
+  /**
+   * Prüft, ob das Workspace-Menü gerade wirklich sichtbar ist (auf Laptop-Breite versteckt ein offener Thread es).
+   * Checks whether the workspace menu is actually visible (at laptop width an open thread hides it).
+   * @returns true, wenn das Menü sichtbar ist / true if the menu is visible
+   */
+  isMenuVisible() {
+    /** wenn (Fenster höchstens 1400px breit und Thread offen) dann gib false zurück (Menü per CSS versteckt) */
+    if (window.matchMedia('(max-width: 1400px)').matches && this.chatState.activeThreadId()) return false;
+    /** sonst gib isOpen zurück */
+    return this.isOpen();
+  }
+
+  /**
+   * Öffnet/schließt das Workspace-Menü. Auf Laptop-Breite schließt das Öffnen den Thread.
+   * Opens/closes the workspace menu. At laptop width, opening it closes the thread.
+   */
+  toggleWorkspace() {
+    /** wenn (Fenster höchstens 1400px breit und Thread offen) dann */
+    if (window.matchMedia('(max-width: 1400px)').matches && this.chatState.activeThreadId()) {
+      /** Thread schließen (dadurch wird das Menü per CSS wieder sichtbar) */
+      this.chatState.closeThread();
+      /** isOpen = true (Menü offen) */
+      this.isOpen.set(true);
+      /** beende Funktion */
+      return;
+    }
+    /** isOpen = Gegenteil von isOpen (auf/zu) */
+    this.isOpen.set(!this.isOpen());
+  }
 
   /** userProfileDialog = Referenz auf den Profil-Dialog für andere User (nur ansehen) */
   userProfileDialog = viewChild.required(UserProfileDialog);

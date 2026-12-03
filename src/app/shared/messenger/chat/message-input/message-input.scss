@@ -79,3 +79,9 @@
         background-image: url('/img/icons/alternate_email_hover.png');
     }
 }
+
+@media screen and (max-width: 1400px) {
+    :host {
+        padding: 32px;
+    }
+}

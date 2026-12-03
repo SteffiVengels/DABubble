@@ -54,6 +54,15 @@ export class ChannelHeader {
     return this.supabase.users().filter(user => memberIds.includes(user.id));
   });
 
+  /** maxVisibleAvatars = wie viele Profilbilder im Header höchstens angezeigt werden, Wert: 3 */
+  maxVisibleAvatars = 3;
+
+  /** visibleMembers = die ersten Mitglieder für die Avatar-Reihe im Header (höchstens maxVisibleAvatars) */
+  visibleMembers = computed(() =>
+    /** gib zurück: nimm aus channelMembers die Einträge von Position 0 bis maxVisibleAvatars */
+    this.channelMembers().slice(0, this.maxVisibleAvatars)
+  );
+
   /** filteredUsers = User, die zum Suchtext passen und noch nicht ausgewählt sind */
   filteredUsers = computed(() => {
     /** term = Suchtext ohne Leerzeichen am Rand, in Kleinbuchstaben */

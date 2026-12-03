@@ -35,8 +35,8 @@
     <app-profile-dialog #profileDialog />
 
 </header>
-<section class="messenger">
-    @if (isOpen) {
+<section class="messenger" [class.thread-open]="chatState.activeThreadId()">
+    @if (isOpen()) {
     <nav id="workspaceNav">
         <app-workspace-menu></app-workspace-menu>
     </nav>
@@ -52,10 +52,10 @@
 <app-user-profile-dialog (messageClick)="openMessage($event)" />
 <app-profile-dialog #ownChatProfile [centered]="true" [showMessageButton]="true"
     (messageClick)="openMessage(supabase.currentUserId() ?? '')" />
-<button type="button" class="workspace-menu-toggle" aria-controls="workspaceNav" [attr.aria-expanded]="isOpen"
-    (click)="isOpen = !isOpen">
-    <span>{{ isOpen ? 'Workspace-Menü schließen' : 'Workspace-Menü öffnen' }}</span>
-    <img class="icon" [src]="isOpen ? '/img/icons/show_navigation.png' : '/img/icons/hide_navigation.png'" alt="">
+<button type="button" class="workspace-menu-toggle" aria-controls="workspaceNav" [attr.aria-expanded]="isMenuVisible()"
+    (click)="toggleWorkspace()">
+    <span>{{ isMenuVisible() ? 'Workspace-Menü schließen' : 'Workspace-Menü öffnen' }}</span>
+    <img class="icon" [src]="isMenuVisible() ? '/img/icons/show_navigation.png' : '/img/icons/hide_navigation.png'" alt="">
     <img class="icon-hover"
-        [src]="isOpen ? '/img/icons/show_navigation_hover.png' : '/img/icons/hide_navigation_hover.png'" alt="">
+        [src]="isMenuVisible() ?'/img/icons/show_navigation_hover.png' : '/img/icons/hide_navigation_hover.png'" alt="">
 </button>
