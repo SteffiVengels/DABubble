@@ -65,3 +65,15 @@ input[type="radio"] {
     color: red;
     text-align: right;
 }
+
+@media (min-width: 1025px) and (max-width: 1400px), (max-width: 768px) {
+    .create-channel-inner {
+        padding: 20px 16px;
+    }
+
+    .create-channel-top {
+        >p {
+            font-size: 1.34rem;
+        }
+    }
+}

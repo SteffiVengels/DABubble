@@ -2,3 +2,7 @@
 @use '../close-button';
 @use '../profile-menu';
 @use '../profile-details';
+
+:host {
+    display: contents;
+}

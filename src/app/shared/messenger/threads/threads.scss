@@ -69,3 +69,24 @@
 .list-header {
     padding-top: 36px;
 }
+
+@media (min-width: 1025px) and (max-width: 1400px),
+(max-width: 768px) {
+    .thread-header {
+        padding: 10px 16px;
+    }
+
+    .thread-title {
+        >h2 {
+            font-size: 1.125rem;
+        }
+
+        >span {
+            font-size: 0.75rem;
+        }
+    }
+
+    .list-header {
+        padding-top: 24px;
+    }
+}

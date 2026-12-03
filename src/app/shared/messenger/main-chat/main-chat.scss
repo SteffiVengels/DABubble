@@ -75,3 +75,22 @@
     display: flex;
     flex: 1;
 }
+
+@media (min-width: 1025px) and (max-width: 1400px), (max-width: 768px) {
+    .no-message {
+        img {
+            height: 88px;
+            width: 88px;
+        }
+
+        >button {
+            >p {
+                font-size: 1.34rem;
+            }
+        }
+
+        >p {
+            font-size: 1.125rem;
+        }
+    }
+}

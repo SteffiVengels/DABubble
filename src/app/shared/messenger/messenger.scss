@@ -18,11 +18,10 @@ header {
     justify-content: space-between;
     gap: 24px;
     width: 100%;
-    height: 70px;
 }
 
 .logo {
-    flex: 0 0 clamp(250px, 20%, 366px);
+    flex: 0 0 clamp(280px, 20%, 366px);
 
     >a {
         padding: 0;
@@ -104,7 +103,7 @@ header {
 
     >nav {
         display: flex;
-        flex: 0 0 clamp(250px, 20%, 366px);
+        flex: 0 0 clamp(280px, 20%, 366px);
         min-width: 0;
     }
 
@@ -124,6 +123,10 @@ header {
 @media (max-width: 1400px) {
     .messenger.thread-open>nav {
         display: none;
+    }
+
+    .messenger>aside {
+        flex-basis: clamp(420px, 40%, 485px);
     }
 }
 
@@ -200,3 +203,34 @@ header {
     }
 }
 
+@media (min-width: 1025px) and (max-width: 1400px), (max-width: 768px) {
+    .search {
+        height: 48px;
+
+        >input {
+            font-size: 1rem;
+        }
+    }
+
+    .search-button {
+        width: 32px;
+        height: 32px;
+    }
+
+    .profile-img {
+        height: 50px !important;
+        width: 50px !important;
+        margin: 0 10px !important;
+
+        >img {
+            height: 50px !important;
+            width: 50px !important;
+        }
+    }
+
+    .profile-name {
+        font-size: 1.5rem !important;
+    }
+
+
+}

@@ -141,6 +141,7 @@
 
 .reaction-bar {
     display: none;
+    align-items: center;
     position: absolute;
     top: -24px;
     right: 45px;
@@ -420,12 +421,63 @@
     gap: 20px;
 }
 
-@media screen and (max-width: 1400px) {
+@media (min-width: 1025px) and (max-width: 1400px),
+(max-width: 768px) {
     .message-own {
-        padding: 10px 32px;
+        padding: 10px 16px;
+        gap: 20px;
+
+        >img {
+            width: 50px;
+            height: 50px;
+        }
     }
 
     .message {
-        padding: 10px 32px;
+        padding: 10px 16px;
+        gap: 20px;
+
+        >img {
+            width: 50px;
+            height: 50px;
+        }
+    }
+
+    .message-name {
+        font-size: 1rem;
+    }
+
+    .message-time {
+        font-size: 0.75rem;
+    }
+
+    .thread-count {
+        font-size: 1rem;
+    }
+
+    .thread-time {
+        font-size: 0.75rem;
+    }
+
+    .reaction-emoji {
+        height: 34px !important;
+        width: 34px !important;
+    }
+
+    .reaction-chip {
+        padding: 4px 10px;
+    }
+
+    .reaction-bar {
+        button {
+            height: 34px;
+            width: 34px;
+        }
+    }
+
+    .edit-message {
+        >button {
+            font-size: 1.125rem;
+        }
     }
 }

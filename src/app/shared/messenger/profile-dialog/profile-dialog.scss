@@ -72,3 +72,15 @@
         }
     }
 }
+
+@media (min-width: 1025px) and (max-width: 1400px), (max-width: 768px) {
+    .profile-edit-input {
+        >div {
+            font-size: 1.125rem;
+        }
+
+        >input {
+            font-size: 1rem;
+        }
+    }
+}

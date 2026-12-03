@@ -16,6 +16,7 @@
     height: 40px;
     background-image: url('/img/icons/add_person.png');
     background-repeat: no-repeat;
+    background-position: center;
     padding: 0;
 
     &:hover {
@@ -157,6 +158,69 @@
     border-radius: 0 30px 30px 30px;
 }
 
+@media (min-width: 1025px) and (max-width: 1400px),
+(max-width: 768px) {
+    .edit-channel-panel {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: min(880px, calc(100vw - 48px));
+        border-radius: 30px;
+    }
+
+    .channel-name {
+        font-size: 1.125rem;
+    }
+
+    .add-members {
+        width: 34px;
+        height: 34px;
+    }
+
+    .avatar {
+        width: 34px;
+        height: 34px;
+    }
+
+    .show-members {
+        font-size: 1.125rem;
+    }
+
+    .panel-inner {
+        padding: 30px 16px !important;
+    }
+
+    .input {
+        padding: 15px 20px !important;
+        >input {
+            font-size: 1rem !important;
+        }
+    }
+
+    .panel-head {
+        font-size: 1.34rem !important;
+    }
+
+    .show-profile {
+        font-size: 1rem !important;
+    }
+
+    .add-members-button {
+        font-size: 1rem;
+    }
+
+    .edit-channel-inner {
+        padding: 20px 16px !important;
+    }
+
+    .edit-channel-bottom {
+        >span {
+            font-size: 1.125rem !important;
+        }
+    }
+}
+
 .show-members-panel {
     width: 420px;
 }
@@ -197,6 +261,19 @@
         align-items: center;
         font-weight: 700;
         font-size: 1.5rem;
+        min-width: 0;
+    }
+
+    .hashtag-icon,
+    .close-button {
+        flex-shrink: 0;
+    }
+
+    .channel-name {
+        min-width: 0;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
     }
 }
 
@@ -218,6 +295,12 @@
         display: flex;
         align-items: center;
         gap: 10px;
+        min-width: 0;
+        overflow-wrap: anywhere;
+
+        .hashtag-icon {
+            flex-shrink: 0;
+        }
     }
 }
 
@@ -376,6 +459,17 @@
     display: flex;
     gap: 15px;
     color: var(--purple2);
+
+    .hashtag-icon-small-purple {
+        flex-shrink: 0;
+    }
+
+    .channel-name {
+        min-width: 0;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
 }
 
 .hashtag-icon-small-purple {

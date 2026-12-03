@@ -31,3 +31,10 @@
 .online {
     background-color: var(--online-green);
 }
+
+@media (min-width: 1025px) and (max-width: 1400px), (max-width: 768px) {
+    .status {
+        height: 16px;
+        width: 16px;
+    }
+}

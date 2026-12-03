@@ -138,3 +138,34 @@
     background-repeat: no-repeat;
     background-size: contain;
 }
+
+@media (min-width: 1025px) and (max-width: 1400px), (max-width: 768px) {
+    .details {
+        padding: 45px 20px;
+        gap: 38px;
+    }
+
+    .profile-details-top {
+        >p {
+            font-size: 1.34rem;
+        }
+    }
+
+    .profile-details-name {
+        font-size: 1.75rem;
+    }
+
+    .status-text {
+        font-size: 1.125rem;
+    }
+
+    .profile-details-mail {
+        p {
+            font-size: 1.125rem;
+        }
+
+        a {
+            font-size: 1rem;
+        }
+    }
+}

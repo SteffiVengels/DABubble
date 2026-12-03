@@ -18,6 +18,19 @@
     }
 }
 
+@media (min-width: 1025px) and (max-width: 1400px), (max-width: 768px) {
+    .logo {
+        >a {
+            >img {
+                height: 45px;
+            }
+            >.logo-name {
+                height: 16px;
+            }
+        }
+    }
+}
+
 @media screen and (max-width: 768px) {
     .logo {
 

@@ -110,6 +110,10 @@
         &:active {
             color: black;
         }
+
+        >p {
+            font-size: 1.1rem;
+        }
     }
 }
 
@@ -285,7 +289,8 @@
     padding-right: 14px;
 }
 
-@media screen and (max-width: 1400px) {
+@media (min-width: 1025px) and (max-width: 1400px),
+(max-width: 768px) {
     :host {
         padding: 20px;
     }
@@ -293,4 +298,31 @@
     .direct-message {
         margin-left: 0;
     }
+
+    .workspace-menu-logo {
+        >img {
+            height: 50px;
+            width: 50px;
+        }
+
+        >p {
+            font-size: 1.125rem;
+        }
+    }
+
+    .channel {
+        font-size: 1rem;
+        margin-bottom: 13px;
+    }
+
+    .add-channel {
+        font-size: 1rem;
+    }
+
+    .direct-message {
+        font-size: 1rem;
+        margin-bottom: 13px;
+    }
+
+
 }

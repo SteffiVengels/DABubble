@@ -139,3 +139,12 @@
     padding: 4px 20px;
     color: var(--text-grey);
 }
+
+@media (min-width: 1025px) and (max-width: 1400px), (max-width: 768px) {
+    .input-fields {
+        input {
+            font-size: 1rem;
+        }
+    }
+
+}

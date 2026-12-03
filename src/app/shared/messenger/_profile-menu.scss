@@ -49,3 +49,12 @@
         }
     }
 }
+
+@media (min-width: 1025px) and (max-width: 1400px), (max-width: 768px) {
+    .overlay-profil {
+        >button {
+            font-size: 1.125rem;
+            width: 160px;
+        }
+    }
+}
