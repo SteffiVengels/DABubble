@@ -1,0 +1,99 @@
+.intro {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    pointer-events: none;
+}
+
+.background {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, #797EF3 0%, #313AE5 100%);
+    animation: fade-out 0.5s ease-out 2.5s forwards;
+}
+
+.logo {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    display: flex;
+    align-items: center;
+    translate: -50% -50%;
+    animation: move-to-corner 0.5s ease-out 2.5s forwards;
+
+    >img {
+        height: 184px;
+        animation: shrink-icon 0.5s ease-out 2.5s forwards;
+    }
+}
+
+.name-clip {
+    max-width: 0;
+    overflow: hidden;
+    animation: open-space 0.5s ease-out 0.5s forwards;
+}
+
+.logo-name {
+    display: block;
+    height: 72px;
+    margin-left: 40px;
+    translate: calc(-100% - 40px) 0;
+    animation:
+        slide-out-name 0.5s ease-out 0.8s forwards,
+        shrink-name 0.5s ease-out 2.5s forwards;
+}
+
+@keyframes open-space {
+    to {
+        max-width: 512px;
+    }
+}
+
+@keyframes slide-out-name {
+    to {
+        translate: 0 0;
+    }
+}
+
+@keyframes move-to-corner {
+    to {
+        top: clamp(16px, 5.26vw - 3.7px, 72px);
+        left: clamp(16px, 5.26vw - 3.7px, 72px);
+        translate: 0 0;
+    }
+}
+
+@keyframes shrink-icon {
+    to {
+        height: 70px;
+    }
+}
+
+@keyframes shrink-name {
+    from {
+        translate: 0 0;
+    }
+
+    to {
+        translate: 0 0;
+        height: 35px;
+        margin-left: 16px;
+        filter: brightness(0);
+    }
+}
+
+@keyframes fade-out {
+    to {
+        opacity: 0;
+    }
+}
+
+@media screen and (max-width: 1280px) {
+    @keyframes move-to-corner {
+        to {
+            top: clamp(16px, 5.26vw - 3.7px, 72px);
+            left: 50%;
+            translate: -50% 0;
+        }
+    }
+}

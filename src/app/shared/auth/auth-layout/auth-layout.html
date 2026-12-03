@@ -1,5 +1,8 @@
+@if (showIntro()) {
+<app-intro (finished)="onIntroFinished()" />
+}
 <main>
-    <div class="logo">
+    <div class="logo" [class.after-intro]="showIntro()">
         <a routerLink="/">
             <img src="favicon.png" alt="">
             <img class="logo-name" src="/img/logo_name.png" alt="Zur Startseite">

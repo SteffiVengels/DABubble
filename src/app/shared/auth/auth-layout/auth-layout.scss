@@ -7,7 +7,7 @@
     min-height: 100vh;
     min-height: 100dvh;
     padding: clamp(16px, 5.26vw - 3.7px, 72px);
-    gap: clamp(16px, 5.26vw - 3.7px, 72px);
+    width: 100%;
 }
 
 main {
@@ -35,6 +35,17 @@ ul {
 .logo {
     >a {
         padding: 0;
+    }
+
+    &.after-intro {
+        visibility: hidden;
+        animation: show-logo 0s 3s forwards;
+    }
+}
+
+@keyframes show-logo {
+    to {
+        visibility: visible;
     }
 }
 
