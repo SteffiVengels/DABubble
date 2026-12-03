@@ -102,6 +102,13 @@
     }
 }
 
+@media (min-width: 1025px) and (max-width: 1400px) {
+    .intro {
+        --icon-end: 45px;
+        --name-end: 23.4px;
+    }
+}
+
 @media screen and (max-width: 1280px) {
     .intro {
         --end-left: 50%;
@@ -112,9 +119,9 @@
 @media screen and (max-width: 768px) {
     .intro {
         --icon-start: 120px;
-        --icon-end: 56px;
+        --icon-end: 45px;
         --name-start: 48px;
-        --name-end: 29px;
+        --name-end: 23.4px;
         --gap-start: 24px;
     }
 }
