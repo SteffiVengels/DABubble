@@ -28,12 +28,16 @@
     box-sizing: border-box;
 }
 
+/* Basis für alle rem-Werte: 1rem = 18px (Mobile 17px) */
+html {
+    font-size: 18px;
+}
+
 body {
     background-color: var(--bg-color);
     min-height: 100vh;
     min-height: 100dvh;
     font-family: 'Nunito';
-    font-size: 18px;
     display: flex;
     justify-content: center;
 }
@@ -62,6 +66,7 @@ button {
     color: white;
     font-weight: 700;
     font-family: 'Nunito';
+    font-size: 1rem;
     cursor: pointer;
 }
 
@@ -112,7 +117,7 @@ router-outlet {
 
 .headline3 {
     font-weight: 700;
-    font-size: 1.778rem;
+    font-size: 1.778rem !important;
     width: 100%;
     text-align: center;
 }
@@ -129,6 +134,10 @@ router-outlet {
 }
 
 @media screen and (max-width:480px) {
+
+    html {
+        font-size: 17px;
+    }
 
     h1 {
         font-size: 1.778rem;

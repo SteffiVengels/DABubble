@@ -1,6 +1,6 @@
-<div class="intro">
+<div class="intro" [style.--end-top]="endTop()">
     <div class="background" (animationend)="onAnimationEnd()"></div>
-    <div class="logo">
+    <div class="logo" (animationstart)="onMoveStart($event)">
         <img src="/img/logo_intro.png" alt="">
         <div class="name-clip">
             <img class="logo-name" src="/img/logo_name_intro.png" alt="DABubble">

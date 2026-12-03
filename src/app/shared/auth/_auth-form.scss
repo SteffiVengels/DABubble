@@ -17,6 +17,7 @@ form {
     >p {
         text-align: center;
         width: 100%;
+        font-size: 1.1rem;
     }
 }
 
@@ -46,6 +47,8 @@ input {
     background-color: transparent;
     border: none;
     width: 100%;
+    font-size: 1rem;
+    font-family: 'Nunito';
 }
 
 input:focus {
@@ -87,6 +90,8 @@ input:focus {
     border: 1px solid var(--bg-color);
     color: var(--purple1);
     font-weight: 400;
+    font-family: 'Nunito';
+    font-size: 1rem;
     background-color: var(--bg-color);
     display: flex;
     align-items: center;
@@ -217,6 +222,10 @@ input:focus {
     display: flex;
     flex-direction: column;
     gap: 16px;
+
+    >p {
+        font-size: 1.1rem;
+    }
 }
 
 .color-grey {
@@ -235,6 +244,18 @@ input:focus {
     border-radius: 500px;
 }
 
+@media screen and (max-width:1280px) {
+
+    :host {
+        width: 100%;
+        justify-content: center;
+    }
+
+    form {
+        width: 100%;
+    }
+}
+
 @media screen and (max-width:768px) {
 
     form {
@@ -248,16 +269,67 @@ input:focus {
     .go-back {
         top: 40px;
     }
+
+    .avatar-big {
+        width: 140px;
+        height: 140px;
+    }
 }
 
 @media screen and (max-width:480px) {
 
+    form {
+        padding: 35px 20px;
+        gap: 20px;
+    }
+
+    .auth-headline {
+        padding: 0 32px;
+    }
+
     .go-back {
-        top: 30px;
+        left: 12px;
+        top: 32px;
+    }
+
+    .field {
+        padding: 13px 32px;
+    }
+
+    .google-btn {
+        padding: 8px 20px;
+        gap: 12px;
+    }
+
+    .icon-google>img {
+        display: block;
+        height: 30px;
+    }
+
+    .actions {
+        gap: 12px;
     }
 
     .avatar-big {
         width: 120px;
+        height: 120px;
+    }
+
+    .avatar-list {
+        justify-content: center;
+        gap: 4px;
+
+        >li>img {
+            width: 48px;
+            height: 48px;
+            border-width: 3px;
+        }
+    }
+}
+
+@media screen and (max-width:380px) {
+    .actions {
+        flex-direction: column;
     }
 }
 

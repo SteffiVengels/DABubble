@@ -1,4 +1,18 @@
+:host {
+    display: contents;
+}
+
 .intro {
+    --icon-start: 184px;
+    --icon-end: 70px;
+    --name-start: 72px;
+    --name-end: 35px;
+    --gap-start: 40px;
+    --gap-end: 16px;
+    --edge: clamp(16px, 5.26vw - 3.7px, 72px);
+    --end-left: var(--edge);
+    --end-shift: 0%;
+
     position: fixed;
     inset: 0;
     z-index: 1000;
@@ -22,7 +36,7 @@
     animation: move-to-corner 0.5s ease-out 2.5s forwards;
 
     >img {
-        height: 184px;
+        height: var(--icon-start);
         animation: shrink-icon 0.5s ease-out 2.5s forwards;
     }
 }
@@ -35,9 +49,9 @@
 
 .logo-name {
     display: block;
-    height: 72px;
-    margin-left: 40px;
-    translate: calc(-100% - 40px) 0;
+    height: var(--name-start);
+    margin-left: var(--gap-start);
+    translate: calc(-100% - var(--gap-start)) 0;
     animation:
         slide-out-name 0.5s ease-out 0.8s forwards,
         shrink-name 0.5s ease-out 2.5s forwards;
@@ -57,15 +71,15 @@
 
 @keyframes move-to-corner {
     to {
-        top: clamp(16px, 5.26vw - 3.7px, 72px);
-        left: clamp(16px, 5.26vw - 3.7px, 72px);
-        translate: 0 0;
+        top: var(--end-top, var(--edge));
+        left: var(--end-left);
+        translate: var(--end-shift) 0;
     }
 }
 
 @keyframes shrink-icon {
     to {
-        height: 70px;
+        height: var(--icon-end);
     }
 }
 
@@ -76,8 +90,8 @@
 
     to {
         translate: 0 0;
-        height: 35px;
-        margin-left: 16px;
+        height: var(--name-end);
+        margin-left: var(--gap-end);
         filter: brightness(0);
     }
 }
@@ -89,11 +103,27 @@
 }
 
 @media screen and (max-width: 1280px) {
-    @keyframes move-to-corner {
-        to {
-            top: clamp(16px, 5.26vw - 3.7px, 72px);
-            left: 50%;
-            translate: -50% 0;
-        }
+    .intro {
+        --end-left: 50%;
+        --end-shift: -50%;
+    }
+}
+
+@media screen and (max-width: 768px) {
+    .intro {
+        --icon-start: 120px;
+        --icon-end: 56px;
+        --name-start: 48px;
+        --name-end: 29px;
+        --gap-start: 24px;
+    }
+}
+
+@media screen and (max-width: 480px) {
+    .intro {
+        --icon-start: 80px;
+        --name-start: 32px;
+        --gap-start: 16px;
+        --edge: 16px;
     }
 }
