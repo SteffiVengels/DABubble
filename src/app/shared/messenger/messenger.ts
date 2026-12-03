@@ -31,8 +31,8 @@ export class Messenger {
    * @returns true, wenn das Menü sichtbar ist / true if the menu is visible
    */
   isMenuVisible() {
-    /** wenn (Fenster höchstens 1400px breit und Thread offen) dann gib false zurück (Menü per CSS versteckt) */
-    if (window.matchMedia('(max-width: 1400px)').matches && this.chatState.activeThreadId()) return false;
+    /** wenn (Fenster höchstens 1600px breit und Thread offen) dann gib false zurück (Menü per CSS versteckt) */
+    if (window.matchMedia('(max-width: 1600px)').matches && this.chatState.activeThreadId()) return false;
     /** sonst gib isOpen zurück */
     return this.isOpen();
   }
@@ -42,8 +42,8 @@ export class Messenger {
    * Opens/closes the workspace menu. At laptop width, opening it closes the thread.
    */
   toggleWorkspace() {
-    /** wenn (Fenster höchstens 1400px breit und Thread offen) dann */
-    if (window.matchMedia('(max-width: 1400px)').matches && this.chatState.activeThreadId()) {
+    /** wenn (Fenster höchstens 1600px breit und Thread offen) dann */
+    if (window.matchMedia('(max-width: 1600px)').matches && this.chatState.activeThreadId()) {
       /** Thread schließen (dadurch wird das Menü per CSS wieder sichtbar) */
       this.chatState.closeThread();
       /** isOpen = true (Menü offen) */
