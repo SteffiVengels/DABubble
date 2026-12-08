@@ -481,3 +481,69 @@
         }
     }
 }
+@media (max-width: 768px) {
+    .edit-message {
+        top: calc(100% + 6px);
+        left: calc(50vw - 45px);
+        transform: translateX(-50%);
+    }
+}
+
+.reactions {
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.reaction-more {
+    display: flex;
+    align-items: center;
+    padding: 5px 10px;
+    border: 1px solid var(--light-purple);
+    background-color: white;
+    color: black;
+    font-family: 'Nunito';
+    font-size: 1rem;
+    font-weight: 400;
+    white-space: nowrap;
+
+    &:hover {
+        background-color: white;
+        border-color: var(--purple2);
+    }
+}
+
+.more-mobile,
+.less-mobile-only {
+    display: none;
+}
+
+.reactions:not(.show-all) .reaction-chip.over-desktop {
+    display: none;
+}
+
+@mixin max-seven-reactions {
+    .more-desktop {
+        display: none;
+    }
+
+    .more-mobile,
+    .less-mobile-only {
+        display: flex;
+    }
+
+    .reactions:not(.show-all) .reaction-chip.over-mobile {
+        display: none;
+    }
+}
+
+@media (max-width: 768px) {
+    @include max-seven-reactions;
+
+    .reaction-more {
+        padding: 4px 10px;
+    }
+}
+
+:host-context(app-threads) {
+    @include max-seven-reactions;
+}

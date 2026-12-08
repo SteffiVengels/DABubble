@@ -94,3 +94,13 @@
         }
     }
 }
+
+@media screen and (max-width: 768px) {
+    :host {
+        border-radius: 0;
+    }
+
+    .no-message {
+        padding: 0 16px;
+    }
+}

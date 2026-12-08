@@ -116,6 +116,8 @@ export class Messenger {
     /** warte auf: signOut() */
     await this.supabase.signOut();
     this.chatState.activeChat.set({ type: 'channel', channelId: 1 })
+    /** beim nächsten Login auf Mobile/Tablet wieder im Workspace-Menü starten */
+    this.chatState.showWorkspace();
     /** leite zum Login weiter */
     this.router.navigate(['/auth/login']);
   }

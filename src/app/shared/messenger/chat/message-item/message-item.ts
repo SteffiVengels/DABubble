@@ -42,6 +42,13 @@ export class MessageItem {
   /** editMessageInput = aktueller Text im Bearbeiten-Feld, Start: leer */
   editMessageInput = signal('');
 
+  /** showAllReactions = ob alle Reaktionen aufgeklappt sind ("+X weitere" geklickt), Start: false */
+  showAllReactions = signal(false);
+  /** maxReactionsDesktop = wie viele Reaktionen auf dem Desktop höchstens zu sehen sind, Wert: 20 */
+  maxReactionsDesktop = 20;
+  /** maxReactionsMobile = wie viele Reaktionen auf dem Handy und im Thread höchstens zu sehen sind, Wert: 6 */
+  maxReactionsMobile = 6;
+
   /** getEmojiPath = Funktion, die aus dem Code den Bildpfad baut */
   getEmojiPath = getEmojiPath;
 

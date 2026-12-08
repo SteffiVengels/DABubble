@@ -486,3 +486,107 @@
     display: flex;
     justify-content: flex-end;
 }
+
+.edit-channel-members {
+    display: none;
+    flex-direction: column;
+    gap: 20px;
+    border-radius: 20px;
+    border: 1px solid var(--light-purple);
+    padding: 20px;
+}
+
+@media (max-width: 1024px) {
+    .show-members {
+        display: none;
+    }
+
+    .chat-head {
+        position: relative;
+    }
+
+    .members .panel-anchor {
+        position: static;
+    }
+
+    .edit-channel-members {
+        display: flex;
+    }
+
+    .edit-channel-panel {
+        position: fixed;
+        inset: 0;
+        transform: none;
+        width: 100%;
+        height: 100%;
+        overflow-y: auto;
+        border-radius: 0;
+    }
+
+    .show-members-panel,
+    .add-members-panel {
+        top: 100%;
+        left: 16px;
+        right: 16px;
+        width: auto;
+        border-radius: 30px;
+    }
+
+    .channel-name-add-members {
+        display: none;
+    }
+
+    .add-members-panel.sheet {
+        position: fixed;
+        inset: auto 0 0 0;
+        width: 100%;
+        border-radius: 30px 30px 0 0;
+
+        &::before {
+            content: '';
+            display: block;
+            width: 62px;
+            height: 6px;
+            margin: 16px auto 0;
+            border-radius: 3px;
+            background-color: var(--light-purple);
+        }
+    }
+}
+
+@media (max-width: 1024px) {
+    .edit-channel-top {
+        align-items: center;
+
+        >.edit-button,
+        >.save-button {
+            width: 30px;
+            height: 30px;
+            flex-shrink: 0;
+            border-radius: 50%;
+            background-color: var(--bg-color);
+            background-repeat: no-repeat;
+            background-position: center;
+
+            .button-text {
+                display: none;
+            }
+        }
+
+        >.edit-button {
+            background-image: url('/img/icons/edit.png');
+
+            &:hover {
+                background-image: url('/img/icons/edit_hover.png');
+            }
+        }
+
+        >.save-button {
+            background-image: url('/img/icons/check_circle.png');
+
+            &:hover {
+                background-image: url('/img/icons/check_circle_click.png');
+            }
+        }
+    }
+}

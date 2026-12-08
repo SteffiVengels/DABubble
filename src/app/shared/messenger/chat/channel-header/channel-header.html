@@ -19,10 +19,11 @@
                     <div class="edit-channel-top">
                         <p>Channel-Name</p>
                         @if (editingChannelName()) {
-                        <button (click)="saveChannelName()">Speichern</button>
+                        <button class="save-button" aria-label="Speichern" (click)="saveChannelName()"><span class="button-text">Speichern</span></button>
                         } @else {
-                        <button
-                            (click)="channelNameInput.set(channel().name); editingChannelName.set(true)">Bearbeiten</button>
+                        <button class="edit-button" aria-label="Bearbeiten"
+                            (click)="channelNameInput.set(channel().name); editingChannelName.set(true)"><span
+                                class="button-text">Bearbeiten</span></button>
                         }
                     </div>
                     @if (editingChannelName()) {
@@ -39,10 +40,11 @@
                     <div class="edit-channel-top">
                         <p>Beschreibung</p>
                         @if (editingChannelDescription()) {
-                        <button (click)="saveChannelDescription()">Speichern</button>
+                        <button class="save-button" aria-label="Speichern" (click)="saveChannelDescription()"><span class="button-text">Speichern</span></button>
                         } @else {
-                        <button
-                            (click)="channelDescriptionInput.set(channel().description ?? ''); editingChannelDescription.set(true)">Bearbeiten</button>
+                        <button class="edit-button" aria-label="Bearbeiten"
+                            (click)="channelDescriptionInput.set(channel().description ?? ''); editingChannelDescription.set(true)"><span
+                                class="button-text">Bearbeiten</span></button>
                         }
                     </div>
                     @if (editingChannelDescription()) {
@@ -62,6 +64,22 @@
                         <span>{{ getUserName(channel().created_by) }}</span>
                     </div>
                 </div>
+                <div class="edit-channel-members">
+                    <p class="panel-head">Mitglieder</p>
+                    <div class="channel-users">
+                        @for (user of channelMembers(); track user.id) {
+                        <button class="show-profile" (click)="showProfile.emit(user)">
+                            <div class="profile-img">
+                                <img [src]="user.avatar" alt="Profilbild">
+                                <div class="status" [class.online]="supabase.isOnline(user.id)"></div>
+                            </div>
+                            <p>{{ user.name }} @if (user.id === supabase.currentUserId()) { <span>(Du)</span> }</p>
+                        </button>
+                        }
+                        <button class="add-members-button" (click)="openAddMembers(true)"><span
+                                class="add-members-icon"></span>Mitglieder hinzufügen</button>
+                    </div>
+                </div>
                 <div class="edit-channel-leave">
                     <button (click)="leaveChannel()">Channel verlassen</button>
                 </div>
@@ -70,7 +88,7 @@
         }
     </div>
     <div class="members">
-        <div class="panel-anchor">
+        <div class="panel-anchor show-members-anchor">
             <button class="show-members" (click)="openPanel.set('showMembers')" aria-label="Mitglieder anzeigen">
                 <div class="show-members-wrapper">
                     @for (user of visibleMembers(); track user.id) {
@@ -97,7 +115,7 @@
                                 <p>{{ user.name }} @if (user.id === supabase.currentUserId()) { <span>(Du)</span> }</p>
                             </button>
                             }
-                            <button class="add-members-button" (click)="openPanel.set('addMembers')"><span
+                            <button class="add-members-button" (click)="openAddMembers(false)"><span
                                     class="add-members-icon"></span>Mitglieder
                                 hinzufügen</button>
                         </div>
@@ -107,10 +125,10 @@
             }
         </div>
         <div class="panel-anchor">
-            <button class="add-members" (click)="openPanel.set('addMembers')">
+            <button class="add-members" aria-label="Leute hinzufügen" (click)="openMembersOrAdd()">
             </button>
             @if (openPanel() === 'addMembers') {
-            <div class="panel add-members-panel">
+            <div class="panel add-members-panel" [class.sheet]="addMembersAsSheet()">
                 <div class="panel-inner">
                     <div>
                         <div class="panel-head">

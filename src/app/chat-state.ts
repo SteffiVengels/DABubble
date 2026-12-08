@@ -35,6 +35,9 @@ export class ChatState {
 
   activeThreadId = signal<number | null>(null);
 
+  /** chatOpen = Signal, ob auf Mobile/Tablet der Chat statt dem Workspace-Menü zu sehen ist, Start: false (Workspace-Menü) */
+  chatOpen = signal(false);
+
   /** activeChatType = Typ vom aktiven Chat ('channel' / 'directMessage'), sonst null */
   activeChatType = computed(() => this.activeChat()?.type ?? null);
 
@@ -156,11 +159,24 @@ export class ChatState {
   }
 
   /**
+   * Zeigt auf Mobile/Tablet wieder das Workspace-Menü (Zurück-Button im Header).
+   * Shows the workspace menu again on mobile/tablet (back button in the header).
+   */
+  showWorkspace() {
+    /** chatOpen = false (Workspace-Menü anzeigen) */
+    this.chatOpen.set(false);
+    /** Thread schließen (sonst wäre er beim nächsten Öffnen vom Chat noch offen) */
+    this.closeThread();
+  }
+
+  /**
    * Setzt den aktiven Chat und merkt sich den vorherigen.
    * Sets the active chat and remembers the previous one.
    * @param chat - der neue Chat / the new chat
    */
   private openChat(chat: ActiveChat) {
+    /** chatOpen = true (auf Mobile/Tablet Chat anzeigen, auch wenn der gleiche Chat schon aktiv ist) */
+    this.chatOpen.set(true);
     /** current = aktuell offener Chat */
     const current = this.activeChat();
     /** wenn der gleiche Chat schon offen ist, abbrechen (sonst wäre previousChat = aktueller Chat) */

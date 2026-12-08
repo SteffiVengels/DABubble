@@ -36,13 +36,28 @@
             <span class="thread-time">Letzte Antwort {{ last.created_at | date:'HH:mm' }}</span>
         </div>
         }
-        <div class="reactions">
-            @if (reactionGroups().length > 0) {
+        @let total = reactionGroups().length;
+        <div class="reactions" [class.show-all]="showAllReactions()">
+            @if (total > 0) {
             <button type="button" class="reaction-emoji" aria-label="Reaktion hinzufügen"
                 (click)="toggleReactionPicker($event, 'reactions'); $event.stopPropagation()"></button>
             }
+            @if (total > maxReactionsMobile) {
+            @if (!showAllReactions()) {
+            @if (total > maxReactionsDesktop) {
+            <button type="button" class="reaction-more more-desktop" (click)="showAllReactions.set(true)">
+                +{{ total - maxReactionsDesktop }} weitere</button>
+            }
+            <button type="button" class="reaction-more more-mobile" (click)="showAllReactions.set(true)">
+                +{{ total - maxReactionsMobile }} weitere</button>
+            } @else {
+            <button type="button" class="reaction-more" [class.less-mobile-only]="total <= maxReactionsDesktop"
+                (click)="showAllReactions.set(false)">Weniger anzeigen</button>
+            }
+            }
             @for (group of reactionGroups(); track group.code) {
             <button type="button" class="reaction-chip" [class.own]="group.reactedByMe"
+                [class.over-desktop]="$index >= maxReactionsDesktop" [class.over-mobile]="$index >= maxReactionsMobile"
                 (click)="supabase.toggleReaction(msg.id, group.code)">
                 <img [src]="getEmojiPath(group.code)" alt="">
                 <span>{{ group.count }}</span>

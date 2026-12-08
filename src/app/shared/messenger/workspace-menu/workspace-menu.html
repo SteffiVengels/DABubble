@@ -3,8 +3,12 @@
         <img src="/img/workspace_logo.png" alt="workspace-logo">
         <p>Devspace</p>
     </div>
-    <button class="workspace-menu-button" (click)="chatState.openNewMessage()">
+    <button class="workspace-menu-button" aria-label="Neue Nachricht" (click)="chatState.openNewMessage()">
     </button>
+</div>
+<div class="search">
+    <input type="text" placeholder="Gehe zu...">
+    <button class="search-button" aria-label="Suchen"></button>
 </div>
 <div class="scroll-area custom-scrollbar">
     <details class="workspace-menu-details" open>

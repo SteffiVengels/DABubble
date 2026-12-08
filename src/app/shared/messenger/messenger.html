@@ -1,10 +1,16 @@
-<header>
+<header [class.chat-open]="chatState.chatOpen()">
     <div class="logo">
         <a routerLink="/">
             <img src="favicon.png" alt="">
             <img class="logo-name" src="/img/logo_name.png" alt="Zur Startseite">
         </a>
     </div>
+    <button type="button" class="workspace-back" aria-label="Zurück zum Workspace-Menü"
+        (click)="chatState.showWorkspace()">
+        <span class="go-back"></span>
+        <img src="/img/workspace_logo.png" alt="">
+        <p>Devspace</p>
+    </button>
     <div class="search">
         <input type="text" placeholder="Devspace durchsuchen">
         <button class="search-button"></button>
@@ -26,21 +32,19 @@
     <dialog #profileMenu class="profile-menu" (click)="closeOnBackdrop($event, profileMenu)">
         <div class="overlay-profil">
             @if (supabase.currentUser()?.email !== supabase.guestEmail) {
-            <button (click)="profileDialog.open()">Profil</button>
+            <button (click)="profileDialog.open()"><span class="menu-icon profile-menu-icon"></span>Profil</button>
             }
-            <button (click)="signOut()">Log out</button>
+            <button (click)="signOut()"><span class="menu-icon logout-menu-icon"></span>Log out</button>
         </div>
     </dialog>
 
     <app-profile-dialog #profileDialog />
 
 </header>
-<section class="messenger" [class.thread-open]="chatState.activeThreadId()">
-    @if (isOpen()) {
-    <nav id="workspaceNav">
+<section class="messenger" [class.thread-open]="chatState.activeThreadId()" [class.chat-open]="chatState.chatOpen()">
+    <nav id="workspaceNav" [class.closed]="!isOpen()">
         <app-workspace-menu></app-workspace-menu>
     </nav>
-    }
     <main><app-main-chat (showProfile)="showUserProfile($event)"></app-main-chat></main>
     @if (chatState.activeThreadId()) {
     <aside>

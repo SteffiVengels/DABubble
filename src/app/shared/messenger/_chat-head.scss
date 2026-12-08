@@ -11,3 +11,9 @@
         padding: 10px 16px;
     }
 }
+
+@media screen and (max-width: 768px) {
+.chat-head {
+        border-radius: 0;
+    }
+}

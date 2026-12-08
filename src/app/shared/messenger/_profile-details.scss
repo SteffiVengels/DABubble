@@ -169,3 +169,18 @@
         }
     }
 }
+
+@media (max-width: 768px) {
+    .profile-menu {
+        inset: 0;
+        margin: auto;
+        width: calc(100% - 32px);
+        max-width: none;
+        border-radius: 30px;
+    }
+
+    .details {
+        width: 100%;
+        border-radius: 30px;
+    }
+}

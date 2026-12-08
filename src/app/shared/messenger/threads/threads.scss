@@ -90,3 +90,13 @@
         padding-top: 24px;
     }
 }
+
+@media screen and (max-width: 768px) {
+    :host {
+        border-radius: 0;
+    }
+
+    .thread-header {
+        border-radius: 0;
+    }
+}

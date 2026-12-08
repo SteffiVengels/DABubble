@@ -28,6 +28,8 @@ export class ChannelHeader {
 
   /** openPanel = Signal, welches Panel gerade offen ist ('editChannel' / 'showMembers' / 'addMembers'), Start: null (keins) */
   openPanel = signal<'editChannel' | 'showMembers' | 'addMembers' | null>(null);
+  /** addMembersAsSheet = Signal, ob "Leute hinzufügen" auf Mobile/Tablet von unten kommt (aus "Channel bearbeiten" geöffnet), Start: false */
+  addMembersAsSheet = signal(false);
   /** selectedUsers = ausgewählte User zum Hinzufügen, Start: leere Liste */
   selectedUsers = signal<User[]>([]);
   /** memberSearch = Text im Suchfeld "Name eingeben", Start: leer */
@@ -53,6 +55,34 @@ export class ChannelHeader {
     /** gib zurück: filtere users, behalte User, wenn (memberIds enthält User ID) */
     return this.supabase.users().filter(user => memberIds.includes(user.id));
   });
+
+  /**
+   * Klick auf das Personen-Icon im Kopf: auf Mobile/Tablet erst die Mitgliederliste, auf dem Desktop direkt "Leute hinzufügen".
+   * Click on the person icon in the header: on mobile/tablet the member list first, on desktop "add people" directly.
+   */
+  openMembersOrAdd() {
+    /** wenn (Fenster höchstens 1024px breit) dann */
+    if (window.matchMedia('(max-width: 1024px)').matches) {
+      /** openPanel = 'showMembers' (Mitgliederliste öffnen) */
+      this.openPanel.set('showMembers');
+      /** beende Funktion */
+      return;
+    }
+    /** sonst "Leute hinzufügen" als normales Panel öffnen */
+    this.openAddMembers(false);
+  }
+
+  /**
+   * Öffnet "Leute hinzufügen" und merkt sich, ob es auf Mobile/Tablet von unten kommen soll.
+   * Opens "add people" and remembers whether it should slide in from the bottom on mobile/tablet.
+   * @param asSheet - true, wenn aus "Channel bearbeiten" geöffnet / true if opened from "edit channel"
+   */
+  openAddMembers(asSheet: boolean) {
+    /** addMembersAsSheet = asSheet */
+    this.addMembersAsSheet.set(asSheet);
+    /** openPanel = 'addMembers' (Panel öffnen) */
+    this.openPanel.set('addMembers');
+  }
 
   /** maxVisibleAvatars = wie viele Profilbilder im Header höchstens angezeigt werden, Wert: 3 */
   maxVisibleAvatars = 3;
@@ -168,6 +198,8 @@ export class ChannelHeader {
       this.openPanel.set(null);
       /** activeChat = null (Chat schließen) */
       this.chatState.activeChat.set(null);
+      /** auf Mobile/Tablet zurück zum Workspace-Menü (sonst wäre dort ein leerer Chat zu sehen) */
+      this.chatState.showWorkspace();
     }
   }
 
