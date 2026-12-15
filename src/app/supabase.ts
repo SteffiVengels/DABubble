@@ -6,6 +6,7 @@ import { environment } from '../environments/environment';
 import { Message } from './shared/interfaces/message';
 import { DirectConversations } from './shared/interfaces/direct-conversations';
 import { Reaction } from './shared/interfaces/reaction';
+import { LastRead } from './shared/interfaces/last-read';
 
 /** Service ist in der ganzen App verfügbar (eine Instanz für alle) */
 @Injectable({
@@ -73,6 +74,11 @@ export class Supabase {
   /** directConversations = Signal mit Liste aller eigenen Direkt-Gespräche, Start: leere Liste */
   directConversations = signal<DirectConversations[]>([]);
 
+  /** lastReads = Signal mit Liste "bis wann habe ich welchen Chat gelesen", Start: leere Liste */
+  lastReads = signal<LastRead[]>([]);
+  /** lastReadsLoaded = ob lastReads schon geladen wurde (vorher keine Ungelesen-Zahlen zeigen), Start: false */
+  lastReadsLoaded = signal(false);
+
   /**
    * Reagiert auf Login, Logout und Account-Wechsel.
    * Reacts to login, logout and account switches.
@@ -121,6 +127,8 @@ export class Supabase {
       /** führe Funktion getConversations() aus */
       this.getConversations();
       this.getReactions();
+      /** führe Funktion getLastReads() aus */
+      this.getLastReads();
     }
     /** sonst */
     else {
@@ -133,6 +141,10 @@ export class Supabase {
       /** directConversations = leere Liste */
       this.directConversations.set([]);
       this.reactions.set([]);
+      /** lastReads = leere Liste */
+      this.lastReads.set([]);
+      /** lastReadsLoaded = false */
+      this.lastReadsLoaded.set(false);
     }
     /** warte auf Funktion leavePresence() */
     await this.leavePresence();
@@ -989,6 +1001,72 @@ export class Supabase {
     else {
       return this.addReaction(messageId, emojiCode);
     }
+  }
+
+  /**
+   * Lädt, bis wann der eingeloggte User welchen Chat gelesen hat, und speichert es im Signal `lastReads`.
+   * Loads up to when the signed-in user has read which chat and stores it in the `lastReads` signal.
+   */
+  async getLastReads() {
+    /** data, error = warte auf: aus Tabelle last_reads alles auswählen (RLS liefert nur eigene Zeilen) */
+    const { data, error } = await this.supabase
+      .from('last_reads')
+      .select();
+    /** wenn (data ist leer) dann */
+    if (!data) {
+      /** zeige Fehler in Konsole */
+      console.error('Error fetching last reads:', error);
+      /** beende Funktion */
+      return;
+    }
+    /** lastReads = data */
+    this.lastReads.set(data);
+    /** lastReadsLoaded = true (ab jetzt Ungelesen-Zahlen zeigen) */
+    this.lastReadsLoaded.set(true);
+  }
+
+  /**
+   * Merkt sich, dass ein Chat bis zu einem Zeitpunkt gelesen wurde (legt die Zeile an oder aktualisiert sie).
+   * Remembers that a chat was read up to a point in time (creates or updates the row).
+   *
+   * @param channelId - ID vom Channel oder `null` bei Direktnachricht. / ID of the channel, or `null` for a direct message.
+   * @param conversationId - ID vom Gespräch oder `null` bei Channel. / ID of the conversation, or `null` for a channel.
+   * @param lastReadAt - Zeitpunkt der neuesten gelesenen Nachricht. / Time of the newest read message.
+   */
+  async markAsRead(channelId: number | null, conversationId: number | null, lastReadAt: string) {
+    /** myId = ID vom eingeloggten User */
+    const myId = this.currentUserId();
+    /** wenn (niemand eingeloggt) dann beende Funktion */
+    if (!myId) return;
+    /** existing = vorhandene Zeile für diesen Chat, sonst undefined */
+    const existing = this.lastReads().find(read =>
+      /** suche Zeile mit (gleicher channel_id) und (gleicher conversation_id) */
+      read.channel_id === channelId && read.conversation_id === conversationId
+    );
+    /** wenn (Zeile vorhanden und schon mindestens bis zu diesem Zeitpunkt gelesen) dann beende Funktion (nichts zu speichern) */
+    if (existing && new Date(existing.last_read_at) >= new Date(lastReadAt)) return;
+    /** data, error = warte auf: in last_reads anlegen oder aktualisieren (upsert), neue Zeile zurückgeben */
+    const { data, error } = await this.supabase
+      .from('last_reads')
+      .upsert(
+        { user_id: myId, channel_id: channelId, conversation_id: conversationId, last_read_at: lastReadAt },
+        /** onConflict = wenn es die Kombination schon gibt, dann diese Zeile aktualisieren statt neu anlegen */
+        { onConflict: 'user_id,channel_id,conversation_id' }
+      )
+      .select()
+      .single();
+    /** wenn (Fehler) dann */
+    if (error) {
+      /** zeige Fehler in Konsole */
+      console.error('Error marking as read:', error);
+      /** beende Funktion */
+      return;
+    }
+    /** lastReads = alte Zeile für diesen Chat entfernen und neue Zeile anhängen */
+    this.lastReads.update(reads => [
+      ...reads.filter(read => !(read.channel_id === channelId && read.conversation_id === conversationId)),
+      data,
+    ]);
   }
 
 }

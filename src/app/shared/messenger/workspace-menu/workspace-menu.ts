@@ -3,6 +3,7 @@ import { Supabase } from '../../../supabase';
 import { ChatState } from '../../../chat-state';
 import { CreateChannelDialog } from './create-channel-dialog/create-channel-dialog';
 import { SearchBar } from '../search-bar/search-bar';
+import { Unread } from '../../../unread';
 
 @Component({
   selector: 'app-workspace-menu',
@@ -15,4 +16,6 @@ export class WorkspaceMenu {
   supabase = inject(Supabase);
   /** chatState = ChatState Service (welcher Chat offen ist) */
   chatState = inject(ChatState);
+  /** unread = Unread Service (Ungelesen-Zahlen, markiert offene Chats automatisch als gelesen) */
+  unread = inject(Unread);
 }

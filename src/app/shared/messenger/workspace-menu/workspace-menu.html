@@ -22,10 +22,14 @@
             </button>
         </summary>
         @for (channel of supabase.myChannels(); track channel.id) {
+        @let channelUnread = unread.unreadInChannel(channel.id);
         <button class="channel" (click)="chatState.openChannel(channel.id)"
-            [class.active]="chatState.activeChannel()?.id === channel.id">
+            [class.active]="chatState.activeChannel()?.id === channel.id" [class.unread]="channelUnread > 0">
             <span></span>
             <p>{{ channel.name }}</p>
+            @if (channelUnread > 0) {
+            <div class="unread-badge" [attr.aria-label]="channelUnread + ' ungelesene Nachrichten'">{{ channelUnread }}</div>
+            }
         </button>
         }
         <button class="add-channel" (click)="createChannel.open()">
@@ -42,13 +46,17 @@
             </div>
         </summary>
         @for (user of supabase.directMessageUsers(); track user.id) {
+        @let userUnread = unread.unreadWithUser(user.id);
         <button class="direct-message" (click)="chatState.openDirectMessage(user.id)"
-            [class.active]="chatState.activeDirectMessageUser()?.id === user.id">
+            [class.active]="chatState.activeDirectMessageUser()?.id === user.id" [class.unread]="userUnread > 0">
             <div class="profile-img">
                 <img [src]="user.avatar" alt="Profilbild">
                 <div class="status" [class.online]="supabase.isOnline(user.id)"></div>
             </div>
             <p>{{ user.name }} @if (user.id === supabase.currentUserId()) { <span>(Du)</span> }</p>
+            @if (userUnread > 0) {
+            <div class="unread-badge" [attr.aria-label]="userUnread + ' ungelesene Nachrichten'">{{ userUnread }}</div>
+            }
         </button>
         }
     </details>

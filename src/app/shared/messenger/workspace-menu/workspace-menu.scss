@@ -282,6 +282,25 @@
     }
 }
 
+.channel.unread,
+.direct-message.unread {
+    font-weight: 700;
+}
+
+.unread-badge {
+    flex-shrink: 0;
+    min-width: 24px;
+    height: 24px;
+    padding: 0 7px;
+    border-radius: 12px;
+    background-color: var(--purple1);
+    color: white;
+    font-size: 0.875rem;
+    font-weight: 700;
+    line-height: 24px;
+    text-align: center;
+}
+
 .scroll-area {
     flex: 1;
     min-height: 0;
