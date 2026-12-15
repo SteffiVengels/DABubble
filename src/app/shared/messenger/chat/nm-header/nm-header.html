@@ -1,6 +1,49 @@
 <div class="chat-head">
     <p class="title">Neue Nachricht</p>
-    <div class="input">
-        <input class="ng-untouched ng-pristine ng-valid" type="text" placeholder="An: #channel, oder @jeman oder E-Mail Adresse">
+    <div class="search-field">
+        <label class="d_none" for="recipient-search">Empfänger</label>
+        <div class="input">
+            @if (recipient(); as selected) {
+            @if (selected.type === 'channel') {
+            <span class="chip"><span class="hashtag-icon"></span>{{ selected.channel.name }}
+                <button type="button" class="chip-remove" aria-label="Empfänger entfernen"
+                    (click)="removeRecipient()"></button>
+            </span>
+            } @else {
+            <span class="chip"><img [src]="selected.user.avatar" alt="">{{ selected.user.name }}
+                <button type="button" class="chip-remove" aria-label="Empfänger entfernen"
+                    (click)="removeRecipient()"></button>
+            </span>
+            }
+            } @else {
+            <input type="text" id="recipient-search" placeholder="An: #channel, oder @jemand oder E-Mail Adresse"
+                autocomplete="off" [value]="searchTerm()" (input)="onSearch($event)"
+                (keydown.escape)="searchTerm.set('')">
+            }
+        </div>
+        @if (searchTerm().trim() && !recipient()) {
+        <div class="search-result">
+            <div class="search-result-scroll-area custom-scrollbar">
+                @for (channel of foundChannels(); track channel.id) {
+                <button type="button" class="direct-message" (click)="selectChannel(channel)">
+                    <span class="hashtag-icon"></span>
+                    <p>{{ channel.name }}</p>
+                </button>
+                }
+                @for (user of foundUsers(); track user.id) {
+                <button type="button" class="direct-message" (click)="selectUser(user)">
+                    <div class="profile-img">
+                        <img [src]="user.avatar" alt="Profilbild">
+                        <div class="status" [class.online]="supabase.isOnline(user.id)"></div>
+                    </div>
+                    <p>{{ user.name }}</p>
+                </button>
+                }
+                @if (!foundChannels().length && !foundUsers().length) {
+                <p class="no-result">Keine Ergebnisse gefunden</p>
+                }
+            </div>
+        </div>
+        }
     </div>
 </div>

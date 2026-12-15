@@ -2,10 +2,11 @@ import { Component, inject } from '@angular/core';
 import { Supabase } from '../../../supabase';
 import { ChatState } from '../../../chat-state';
 import { CreateChannelDialog } from './create-channel-dialog/create-channel-dialog';
+import { SearchBar } from '../search-bar/search-bar';
 
 @Component({
   selector: 'app-workspace-menu',
-  imports: [CreateChannelDialog],
+  imports: [CreateChannelDialog, SearchBar],
   templateUrl: './workspace-menu.html',
   styleUrl: './workspace-menu.scss',
 })

@@ -77,17 +77,9 @@ header {
     height: 70px;
     flex: 8;
     padding: 0 48px;
-
-    >input {
-        border: none;
-        outline: none;
-        width: 100%;
-        font-size: 1.5rem;
-    }
-
-    >input::placeholder {
-        color: var(--text-grey);
-    }
+    position: relative;
+    font-size: 1.5rem;
+    --search-button-size: 35px;
 
     >img {
         margin-right: 48px;
@@ -192,35 +184,12 @@ header {
     }
 }
 
-.search-button {
-    display: flex;
-    flex-shrink: 0;
-    background-image: url('/img/icons/search.png');
-    background-size: contain;
-    background-repeat: no-repeat;
-    width: 35px;
-    height: 35px;
-    background-color: transparent;
-    padding: 0;
-
-    &:hover {
-        background-image: url('/img/icons/search_hover.png');
-    }
-}
-
 @media (min-width: 1025px) and (max-width: 1600px),
 (max-width: 768px) {
     .search {
         height: 48px;
-
-        >input {
-            font-size: 1rem;
-        }
-    }
-
-    .search-button {
-        width: 32px;
-        height: 32px;
+        font-size: 1rem;
+        --search-button-size: 32px;
     }
 
     .profile-img {

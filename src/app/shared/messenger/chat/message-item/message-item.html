@@ -1,6 +1,6 @@
 @let msg = message();
 <div [class]="isOwn() ? 'message-own' : 'message'" [class.options-open]="state.openOptionsId() === msg.id"
-    [class.picker-open]="state.isReactionPickerOpen(msg.id, 'bar')">
+    [class.picker-open]="state.isReactionPickerOpen(msg.id, 'bar')" [class.highlighted]="isHighlighted()">
     <img [src]="sender()?.avatar" alt="Profilbild">
     @if (isEditing()) {
     <div class="change-message">
@@ -26,7 +26,7 @@
             <p class="message-time">{{ msg.created_at | date:'HH:mm' }} Uhr</p>
         </div>
 
-        <p class="message-content">{{ msg.content }}</p>
+        <p class="message-content">@for (part of contentParts(); track $index) {@if (part.user; as user) {<button type="button" class="mention" (click)="showProfile.emit(user)">{{ part.text }}</button>} @else if (part.channel; as channel) {<button type="button" class="mention" (click)="chatState.openChannel(channel.id)">{{ part.text }}</button>} @else {<span>{{ part.text }}</span>}}</p>
         @if (!inThread() && lastReply(); as last) {
         <div class="thread-info-wrapper">
             <button type="button" class="thread-info" (click)="chatState.openThread(msg.id)">

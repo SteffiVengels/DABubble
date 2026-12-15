@@ -1,4 +1,4 @@
-import { Component, computed, inject, input, output, signal } from '@angular/core';
+import { Component, ElementRef, computed, effect, inject, input, output, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { Supabase } from '../../../../supabase';
 import { Message } from '../../../interfaces/message';
@@ -9,6 +9,8 @@ import { getEmojiPath } from '../../../emojis';
 import { EmojiPicker } from '../../emoji-picker/emoji-picker';
 import { ChatState } from '../../../../chat-state';
 import { MessageListState } from '../message-list/message-list-state';
+import { MessagePart } from '../../../interfaces/message-part';
+import { Channel } from '../../../interfaces/channel';
 
 /**
  * Eine einzelne Nachricht mit Reaktionen, Reaktions-Leiste, Options-Menü und Bearbeiten-Modus.
@@ -62,6 +64,150 @@ export class MessageItem {
 
   /** isOwn = ob die Nachricht vom eingeloggten User ist */
   isOwn = computed(() => this.message().sender_id === this.supabase.currentUserId());
+
+  /** elementRef = Referenz auf das eigene HTML-Element (zum Hinscrollen aus der Suche) */
+  private elementRef = inject(ElementRef);
+
+  /** isHighlighted = ob genau diese Nachricht gerade aus der Suche angesprungen wurde */
+  isHighlighted = computed(() => this.chatState.highlightMessageId() === this.message().id);
+
+  /**
+   * Scrollt zur Nachricht, sobald sie aus der Suche angesprungen wird, und beendet die Hervorhebung nach 2 Sekunden.
+   * Scrolls to the message as soon as it is jumped to from the search and ends the highlight after 2 seconds.
+   */
+  constructor() {
+    /** effect = läuft jedes Mal, wenn sich isHighlighted ändert */
+    effect(() => {
+      /** wenn (Nachricht nicht hervorgehoben) dann beende Funktion */
+      if (!this.isHighlighted()) return;
+      /** zur Nachricht scrollen, sanft und mittig im sichtbaren Bereich */
+      this.elementRef.nativeElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      /** nach 2 Sekunden: highlightMessageId = null (Hervorhebung beenden) */
+      setTimeout(() => this.chatState.highlightMessageId.set(null), 2000);
+    });
+  }
+
+  /** contentParts = Nachrichtentext zerlegt in normale Textstücke und Erwähnungen (@Person / #channel) */
+  contentParts = computed(() => {
+    /** content = Nachrichtentext */
+    const content = this.message().content;
+    /** parts = leere Liste für die Textstücke */
+    const parts: MessagePart[] = [];
+    /** plainText = gesammelter normaler Text seit der letzten Erwähnung, Start: leer */
+    let plainText = '';
+    /** index = aktuelle Position im Text, Start: 0 */
+    let index = 0;
+    /** solange (index ist noch im Text) */
+    while (index < content.length) {
+      /** mention = Erwähnung, die genau an dieser Position beginnt, sonst null */
+      const mention = this.findMentionAt(content, index);
+      /** wenn (Erwähnung gefunden) dann */
+      if (mention) {
+        /** wenn (normaler Text gesammelt) dann als Textstück zu parts hinzufügen */
+        if (plainText) parts.push({ text: plainText, user: null, channel: null });
+        /** plainText = leer (neu sammeln) */
+        plainText = '';
+        /** Erwähnung zu parts hinzufügen */
+        parts.push(mention);
+        /** index = hinter die Erwähnung springen */
+        index += mention.text.length;
+      } else {
+        /** sonst: aktuelles Zeichen an plainText anhängen */
+        plainText += content[index];
+        /** index = nächstes Zeichen */
+        index++;
+      }
+    }
+    /** wenn (am Ende noch normaler Text übrig) dann als Textstück zu parts hinzufügen */
+    if (plainText) parts.push({ text: plainText, user: null, channel: null });
+    /** gib parts zurück */
+    return parts;
+  });
+
+  /**
+   * Prüft, ob an einer Position im Text eine Erwähnung (@Name eines Users / #Name eines eigenen Channels) beginnt.
+   * Checks whether a mention (@name of a user / #name of an own channel) starts at a position in the text.
+   * @param content - ganzer Nachrichtentext / whole message text
+   * @param index - Position im Text / position in the text
+   * @returns die Erwähnung als Textstück, sonst null / the mention as a part, otherwise null
+   */
+  findMentionAt(content: string, index: number): MessagePart | null {
+    /** char = Zeichen an dieser Position */
+    const char = content[index];
+    /** wenn (Zeichen ist weder @ noch #) dann gib null zurück */
+    if (char !== '@' && char !== '#') return null;
+    /** wenn (nicht am Textanfang und davor kein Leerzeichen) dann gib null zurück (z. B. E-Mail max@test.de) */
+    if (index > 0 && !/\s/.test(content[index - 1])) return null;
+    /** rest = Text direkt hinter dem @ bzw. # */
+    const rest = content.slice(index + 1);
+    /** wenn (Zeichen ist @) dann */
+    if (char === '@') {
+      /** user = User, dessen Name am Anfang von rest steht, sonst null */
+      const user = this.findMentionedUser(rest);
+      /** gib zurück: wenn User gefunden, dann Textstück mit User, sonst null */
+      return user ? { text: '@' + user.name, user, channel: null } : null;
+    }
+    /** channel = eigener Channel, dessen Name am Anfang von rest steht, sonst null */
+    const channel = this.findMentionedChannel(rest);
+    /** gib zurück: wenn Channel gefunden, dann Textstück mit Channel, sonst null */
+    return channel ? { text: '#' + channel.name, user: null, channel } : null;
+  }
+
+  /**
+   * Sucht den User mit dem längsten Namen, mit dem der Text beginnt (damit "Steffi Vngls" vor "Steffi" gewinnt).
+   * Looks up the user with the longest name the text starts with (so "Steffi Vngls" wins over "Steffi").
+   * @param text - Text hinter dem @ / text after the @
+   * @returns gefundener User, sonst null / found user, otherwise null
+   */
+  findMentionedUser(text: string) {
+    /** found = bisher bester Treffer, Start: null */
+    let found: User | null = null;
+    /** für jeden User in users */
+    for (const user of this.supabase.users()) {
+      /** wenn (Text beginnt mit dem Namen) und (Name endet an einer Wortgrenze) */
+      if (text.startsWith(user.name) && this.isWordEnd(text, user.name.length)) {
+        /** wenn (noch kein Treffer oder Name ist länger als bisheriger Treffer) dann found = user */
+        if (!found || user.name.length > found.name.length) found = user;
+      }
+    }
+    /** gib found zurück */
+    return found;
+  }
+
+  /**
+   * Sucht den eigenen Channel mit dem längsten Namen, mit dem der Text beginnt.
+   * Looks up the own channel with the longest name the text starts with.
+   * @param text - Text hinter dem # / text after the #
+   * @returns gefundener Channel, sonst null / found channel, otherwise null
+   */
+  findMentionedChannel(text: string) {
+    /** found = bisher bester Treffer, Start: null */
+    let found: Channel | null = null;
+    /** für jeden Channel in myChannels (nur eigene, damit der Klick auch funktioniert) */
+    for (const channel of this.supabase.myChannels()) {
+      /** wenn (Text beginnt mit dem Namen) und (Name endet an einer Wortgrenze) */
+      if (text.startsWith(channel.name) && this.isWordEnd(text, channel.name.length)) {
+        /** wenn (noch kein Treffer oder Name ist länger als bisheriger Treffer) dann found = channel */
+        if (!found || channel.name.length > found.name.length) found = channel;
+      }
+    }
+    /** gib found zurück */
+    return found;
+  }
+
+  /**
+   * Prüft, ob an einer Position ein Wort zu Ende ist (Textende oder kein Buchstabe/keine Ziffer).
+   * Checks whether a word ends at a position (end of text or no letter/digit).
+   * @param text - Text / text
+   * @param position - Position direkt hinter dem Namen / position right after the name
+   * @returns true, wenn das Wort dort endet / true if the word ends there
+   */
+  isWordEnd(text: string, position: number) {
+    /** next = Zeichen direkt hinter dem Namen */
+    const next = text[position];
+    /** gib zurück: (Text ist zu Ende) oder (nächstes Zeichen ist kein Buchstabe und keine Ziffer) */
+    return next === undefined || !/[\p{L}\p{N}]/u.test(next);
+  }
 
   /** isEditing = ob genau diese Nachricht gerade bearbeitet wird */
   isEditing = computed(() => this.state.editMessageId() === this.message().id);

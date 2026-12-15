@@ -139,6 +139,41 @@
     white-space: pre-wrap;
 }
 
+.mention {
+    display: inline;
+    padding: 0;
+    border-radius: 0;
+    background-color: transparent;
+    color: var(--purple3);
+    font-family: inherit;
+    font-size: inherit;
+    font-weight: 700;
+
+    &:hover,
+    &:active {
+        background-color: transparent;
+        text-decoration: underline;
+    }
+}
+
+.message-own .mention {
+    color: white;
+}
+
+.highlighted {
+    animation: highlight-message 2s ease-out;
+}
+
+@keyframes highlight-message {
+    from {
+        background-color: var(--light-purple);
+    }
+
+    to {
+        background-color: transparent;
+    }
+}
+
 .reaction-bar {
     display: none;
     align-items: center;

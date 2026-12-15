@@ -12,8 +12,7 @@
         <p>Devspace</p>
     </button>
     <div class="search">
-        <input type="text" placeholder="Devspace durchsuchen">
-        <button class="search-button"></button>
+        <app-search-bar inputId="header-search" placeholder="Devspace durchsuchen" />
     </div>
 
     <div class="profile">
@@ -59,7 +58,8 @@
 <button type="button" class="workspace-menu-toggle" aria-controls="workspaceNav" [attr.aria-expanded]="isMenuVisible()"
     (click)="toggleWorkspace()">
     <span>{{ isMenuVisible() ? 'Workspace-Menü schließen' : 'Workspace-Menü öffnen' }}</span>
-    <img class="icon" [src]="isMenuVisible() ? '/img/icons/show_navigation.png' : '/img/icons/hide_navigation.png'" alt="">
+    <img class="icon" [src]="isMenuVisible() ? '/img/icons/show_navigation.png' : '/img/icons/hide_navigation.png'"
+        alt="">
     <img class="icon-hover"
         [src]="isMenuVisible() ?'/img/icons/show_navigation_hover.png' : '/img/icons/hide_navigation_hover.png'" alt="">
 </button>

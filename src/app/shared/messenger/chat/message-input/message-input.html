@@ -1,11 +1,31 @@
 <form class="input-wrapper" (ngSubmit)="onSubmit()" [formGroup]="messageForm">
-    <textarea name="message" rows="2" [placeholder]="placeholder()" formControlName="text"
-        (keydown.enter)="onEnter($event)"></textarea>
+    <textarea #textarea name="message" rows="2" [placeholder]="placeholder()" formControlName="text"
+        (keydown.enter)="onEnter($event)" (input)="checkMention()" (keydown.escape)="closeMention()"></textarea>
+    @if (mentionUsers().length || mentionChannels().length) {
+    <div class="mention-list custom-scrollbar">
+        @for (user of mentionUsers(); track user.id) {
+        <button type="button" class="mention-item" (click)="insertMention(user.name)">
+            <div class="mention-avatar">
+                <img [src]="user.avatar" alt="">
+                <div class="status" [class.online]="supabase.isOnline(user.id)"></div>
+            </div>
+            <p>{{ user.name }}</p>
+        </button>
+        }
+        @for (channel of mentionChannels(); track channel.id) {
+        <button type="button" class="mention-item" (click)="insertMention(channel.name)">
+            <span class="hashtag-icon"></span>
+            <p>{{ channel.name }}</p>
+        </button>
+        }
+    </div>
+    }
     <div class="message-buttons">
         <div class="message-buttons-wrapper">
             <button type="button" class="reaction-icon" aria-label="Emoji einfügen"
                 (click)="toggleEmojiPicker(); $event.stopPropagation()"></button>
-            <button type="button" class="at-icon" aria-label="Person erwähnen"></button>
+            <button type="button" class="at-icon" aria-label="Person erwähnen"
+                (click)="startMention(); $event.stopPropagation()"></button>
             @if (emojiPickerOpen()) {
             <app-emoji-picker (emojiSelected)="addEmoji($event)" />
             }

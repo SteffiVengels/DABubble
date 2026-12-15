@@ -45,7 +45,7 @@
 
 } @else if (chatState.activeChatType() === 'newMessage') {
 
-<app-nm-header/>
+<app-nm-header [(recipient)]="newMessageRecipient" />
 
 <div class="placeholder-div"></div>
 

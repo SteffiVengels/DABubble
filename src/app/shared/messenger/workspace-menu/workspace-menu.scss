@@ -337,34 +337,9 @@
     padding: 0 20px;
     height: 48px;
     margin-bottom: 25px;
-
-    >input {
-        border: none;
-        outline: none;
-        width: 100%;
-        min-width: 0;
-        font-family: 'Nunito';
-        font-size: 1rem;
-    }
-
-    >input::placeholder {
-        color: var(--text-grey);
-    }
-}
-
-.search-button {
-    flex-shrink: 0;
-    background-image: url('/img/icons/search.png');
-    background-size: contain;
-    background-repeat: no-repeat;
-    width: 32px;
-    height: 32px;
-    background-color: transparent;
-    padding: 0;
-
-    &:hover {
-        background-image: url('/img/icons/search_hover.png');
-    }
+    position: relative;
+    font-family: 'Nunito';
+    font-size: 1rem;
 }
 
 @media (max-width: 1024px) {

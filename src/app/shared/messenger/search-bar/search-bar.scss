@@ -1,0 +1,112 @@
+@use '../scrollbar';
+@use '../hashtag-icon';
+@use '../user-status';
+
+:host {
+    display: contents;
+}
+
+input {
+    border: none;
+    outline: none;
+    width: 100%;
+    min-width: 0;
+    font-family: inherit;
+    font-size: inherit;
+
+    &::placeholder {
+        color: var(--text-grey);
+    }
+}
+
+.search-button {
+    display: flex;
+    flex-shrink: 0;
+    background-image: url('/img/icons/search.png');
+    background-size: contain;
+    background-repeat: no-repeat;
+    width: var(--search-button-size, 32px);
+    height: var(--search-button-size, 32px);
+    background-color: transparent;
+    padding: 0;
+
+    &:hover {
+        background-image: url('/img/icons/search_hover.png');
+    }
+}
+
+.header-search-result {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    right: 0;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    max-height: 400px;
+    overflow-y: auto;
+    padding: 20px;
+    background-color: white;
+    border: 1px solid var(--light-purple);
+    border-radius: 0 0 30px 30px;
+    box-shadow: 0px 2px 10px 0 rgba(0, 0, 0, 0.08);
+}
+
+.result-title {
+    font-weight: 700;
+    color: var(--text-grey);
+    padding: 8px 20px 4px;
+}
+
+.result-item {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 6px 20px;
+    border-radius: 30px;
+    background-color: transparent;
+    color: black;
+    font-family: 'Nunito';
+    font-size: 1.125rem;
+    text-align: left;
+
+    &:hover {
+        background-color: var(--bg-color);
+        color: var(--purple3);
+    }
+}
+
+.result-avatar {
+    position: relative;
+    flex-shrink: 0;
+
+    >img {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+    }
+}
+
+.result-message {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+}
+
+.result-meta {
+    font-size: 0.875rem;
+    color: var(--text-grey);
+}
+
+.result-text {
+    width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.no-result {
+    padding: 8px 20px;
+    color: var(--text-grey);
+}

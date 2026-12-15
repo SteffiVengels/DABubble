@@ -1,5 +1,8 @@
 @use '../../chat-head';
 @use '../../member-search';
+@use '../../user-status';
+@use '../../scrollbar';
+@use '../../hashtag-icon';
 
 .chat-head {
     flex-direction: column;

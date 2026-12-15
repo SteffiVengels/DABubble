@@ -1,0 +1,41 @@
+<label class="d_none" [attr.for]="inputId()">{{ placeholder() }}</label>
+<input type="text" [id]="inputId()" [placeholder]="placeholder()" autocomplete="off" [value]="searchTerm()"
+    (input)="onSearch($event)" (focus)="searchOpen.set(true)" (keydown.escape)="searchOpen.set(false)">
+<button type="button" class="search-button" aria-label="Suchen" (click)="searchOpen.set(true)"></button>
+@if (searchOpen() && searchTerm().trim()) {
+<div class="header-search-result custom-scrollbar">
+    @if (foundChannels().length) {
+    <p class="result-title">Channels</p>
+    @for (channel of foundChannels(); track channel.id) {
+    <button type="button" class="result-item" (click)="openSearchChannel(channel)">
+        <span class="hashtag-icon"></span>
+        <p>{{ channel.name }}</p>
+    </button>
+    }
+    }
+    @if (foundUsers().length) {
+    <p class="result-title">Personen</p>
+    @for (user of foundUsers(); track user.id) {
+    <button type="button" class="result-item" (click)="openSearchUser(user)">
+        <div class="result-avatar">
+            <img [src]="user.avatar" alt="">
+            <div class="status" [class.online]="supabase.isOnline(user.id)"></div>
+        </div>
+        <p>{{ user.name }}</p>
+    </button>
+    }
+    }
+    @if (foundMessages().length) {
+    <p class="result-title">Nachrichten</p>
+    @for (message of foundMessages(); track message.id) {
+    <button type="button" class="result-item result-message" (click)="openSearchMessage(message)">
+        <p class="result-meta">{{ getUserName(message.sender_id) }} in {{ getChatName(message) }}</p>
+        <p class="result-text">{{ message.content }}</p>
+    </button>
+    }
+    }
+    @if (!hasResults()) {
+    <p class="no-result">Keine Ergebnisse gefunden</p>
+    }
+</div>
+}
