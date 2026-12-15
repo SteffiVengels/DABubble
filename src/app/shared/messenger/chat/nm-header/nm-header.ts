@@ -4,6 +4,7 @@ import { Search } from '../../../../search';
 import { Channel } from '../../../interfaces/channel';
 import { User } from '../../../interfaces/user';
 import { Recipient } from '../../../interfaces/recipient';
+import { StatusDot } from '../../status-dot/status-dot';
 
 /**
  * Kopf von "Neue Nachricht": Empfänger per #channel, @Person oder E-Mail suchen und auswählen.
@@ -11,7 +12,7 @@ import { Recipient } from '../../../interfaces/recipient';
  */
 @Component({
   selector: 'app-nm-header',
-  imports: [],
+  imports: [StatusDot],
   templateUrl: './nm-header.html',
   styleUrl: './nm-header.scss',
 })

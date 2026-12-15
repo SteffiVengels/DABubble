@@ -5,6 +5,7 @@ import { Emoji } from '../../../interfaces/emoji';
 import { Supabase } from '../../../../supabase';
 import { Search } from '../../../../search';
 import { ChatState } from '../../../../chat-state';
+import { StatusDot } from '../../status-dot/status-dot';
 
 /**
  * Eingabefeld für neue Nachrichten (Channel, Direktnachricht oder später Thread).
@@ -14,7 +15,7 @@ import { ChatState } from '../../../../chat-state';
  */
 @Component({
   selector: 'app-message-input',
-  imports: [ReactiveFormsModule, EmojiPicker],
+  imports: [ReactiveFormsModule, EmojiPicker, StatusDot],
   templateUrl: './message-input.html',
   styleUrl: './message-input.scss',
   /** wenn (irgendwo im Dokument geklickt wird) dann Emoji-Picker und Vorschlagsliste schließen */

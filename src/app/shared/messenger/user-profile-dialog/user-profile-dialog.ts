@@ -1,6 +1,8 @@
 import { Component, ElementRef, inject, output, signal, viewChild } from '@angular/core';
 import { Supabase } from '../../../supabase';
 import { User } from '../../interfaces/user';
+import { StatusDot } from '../status-dot/status-dot';
+import { statusLabels } from '../../interfaces/user-status';
 
 /**
  * Profil-Dialog für ANDERE User (nur ansehen, mit "Nachricht"-Button).
@@ -10,11 +12,13 @@ import { User } from '../../interfaces/user';
  */
 @Component({
   selector: 'app-user-profile-dialog',
-  imports: [],
+  imports: [StatusDot],
   templateUrl: './user-profile-dialog.html',
   styleUrl: './user-profile-dialog.scss',
 })
 export class UserProfileDialog {
+  /** statusLabels = deutscher Text pro Online-Status ('Aktiv', 'Abwesend', 'Offline') */
+  statusLabels = statusLabels;
   /** supabase = Supabase Service (für Online-Status) */
   supabase = inject(Supabase);
 

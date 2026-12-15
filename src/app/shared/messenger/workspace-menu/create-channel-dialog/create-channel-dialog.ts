@@ -3,11 +3,12 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { Supabase } from '../../../../supabase';
 import { Search } from '../../../../search';
 import { User } from '../../../interfaces/user';
+import { StatusDot } from '../../status-dot/status-dot';
 
 /** Komponente = Dialog zum Erstellen eines neuen Channels (Schritt 1: Name/Beschreibung, Schritt 2: Mitglieder) */
 @Component({
   selector: 'app-create-channel-dialog',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, StatusDot],
   templateUrl: './create-channel-dialog.html',
   styleUrl: './create-channel-dialog.scss',
 })

@@ -10,31 +10,3 @@
 
     }
 }
-
-.status {
-    position: absolute;
-    right: 0;
-    bottom: 0;
-    z-index: 1;
-    height: 14px;
-    width: 14px;
-    border-radius: 50%;
-    background-color: var(--text-grey);
-    border: 2px solid white;
-}
-
-.status-big {
-    height: 16px;
-    width: 16px;
-}
-
-.online {
-    background-color: var(--online-green);
-}
-
-@media (min-width: 1025px) and (max-width: 1600px), (max-width: 768px) {
-    .status {
-        height: 16px;
-        width: 16px;
-    }
-}

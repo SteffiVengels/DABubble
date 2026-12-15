@@ -1,6 +1,7 @@
 import { Component, inject, input, output } from '@angular/core';
 import { Supabase } from '../../../../supabase';
 import { User } from '../../../interfaces/user';
+import { StatusDot } from '../../status-dot/status-dot';
 
 /**
  * Kopfzeile einer Direktnachricht (Avatar, Online-Status und Name vom Gesprächspartner).
@@ -8,7 +9,7 @@ import { User } from '../../../interfaces/user';
  */
 @Component({
   selector: 'app-dm-header',
-  imports: [],
+  imports: [StatusDot],
   templateUrl: './dm-header.html',
   styleUrl: './dm-header.scss',
 })

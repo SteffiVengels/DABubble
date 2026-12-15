@@ -9,10 +9,11 @@ import { Router, RouterLink } from '@angular/router';
 import { ChatState } from '../../chat-state';
 import { User } from '../interfaces/user';
 import { SearchBar } from './search-bar/search-bar';
+import { StatusDot } from './status-dot/status-dot';
 
 @Component({
   selector: 'app-messenger',
-  imports: [WorkspaceMenu, MainChat, Threads, ProfileDialog, UserProfileDialog, RouterLink, SearchBar],
+  imports: [WorkspaceMenu, MainChat, Threads, ProfileDialog, UserProfileDialog, RouterLink, SearchBar, StatusDot],
   templateUrl: './messenger.html',
   styleUrl: './messenger.scss',
 })

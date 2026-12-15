@@ -63,7 +63,7 @@
                     <button type="button" class="direct-message" (click)="addUser(user)">
                         <div class="profile-img">
                             <img [src]="user.avatar" alt="Profilbild">
-                            <div class="status" [class.online]="supabase.isOnline(user.id)"></div>
+                            <app-status-dot [userId]="user.id" />
                         </div>
                         <p>{{ user.name }}</p>
                     </button>

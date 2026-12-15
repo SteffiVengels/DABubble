@@ -47,9 +47,10 @@
                 <button (click)="editName.set(user.name); changeName.set(true)">Bearbeiten</button>
             </div>
             <div class="profile-details-middle">
-                <div class="status status-big" [class.online]="supabase.isOnline(user.id)"></div>
-                <p class="status-text" [class.online-text]="supabase.isOnline(user.id)">
-                    {{ supabase.isOnline(user.id) ? 'Aktiv' : 'Abwesend' }}
+                @let status = supabase.getStatus(user.id);
+                <app-status-dot [userId]="user.id" [big]="true" [inline]="true" />
+                <p class="status-text" [class.online-text]="status === 'online'" [class.away-text]="status === 'away'">
+                    {{ statusLabels[status] }}
                 </p>
             </div>
         </div>

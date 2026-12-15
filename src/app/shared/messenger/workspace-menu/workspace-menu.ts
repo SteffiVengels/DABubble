@@ -4,10 +4,11 @@ import { ChatState } from '../../../chat-state';
 import { CreateChannelDialog } from './create-channel-dialog/create-channel-dialog';
 import { SearchBar } from '../search-bar/search-bar';
 import { Unread } from '../../../unread';
+import { StatusDot } from '../status-dot/status-dot';
 
 @Component({
   selector: 'app-workspace-menu',
-  imports: [CreateChannelDialog, SearchBar],
+  imports: [CreateChannelDialog, SearchBar, StatusDot],
   templateUrl: './workspace-menu.html',
   styleUrl: './workspace-menu.scss',
 })

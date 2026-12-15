@@ -4,6 +4,7 @@ import { ChatState } from '../../../../chat-state';
 import { Search } from '../../../../search';
 import { Channel } from '../../../interfaces/channel';
 import { User } from '../../../interfaces/user';
+import { StatusDot } from '../../status-dot/status-dot';
 
 /**
  * Kopfzeile eines Channels mit den Panels "Channel bearbeiten", "Mitglieder" und "Leute hinzufügen".
@@ -11,7 +12,7 @@ import { User } from '../../../interfaces/user';
  */
 @Component({
   selector: 'app-channel-header',
-  imports: [],
+  imports: [StatusDot],
   templateUrl: './channel-header.html',
   styleUrl: './channel-header.scss',
 })

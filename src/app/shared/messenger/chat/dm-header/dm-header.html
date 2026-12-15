@@ -4,7 +4,7 @@
         <button class="direct-message active" (click)="showProfile.emit(partner)">
             <div class="profile-img">
                 <img [src]="partner.avatar" alt="Profilbild">
-                <div class="status" [class.online]="supabase.isOnline(partner.id)"></div>
+                <app-status-dot [userId]="partner.id" />
             </div>
             <p>{{ partner.name }} @if (partner.id === supabase.currentUserId()) { <span>(Du)</span> }</p>
         </button>

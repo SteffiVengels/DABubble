@@ -7,6 +7,7 @@ import { Message } from './shared/interfaces/message';
 import { DirectConversations } from './shared/interfaces/direct-conversations';
 import { Reaction } from './shared/interfaces/reaction';
 import { LastRead } from './shared/interfaces/last-read';
+import { UserStatus } from './shared/interfaces/user-status';
 
 /** Service ist in der ganzen App verfügbar (eine Instanz für alle) */
 @Injectable({
@@ -33,6 +34,16 @@ export class Supabase {
   presenceChannel: RealtimeChannel | undefined;
   /** presenceUserId = User ID, für die Presence gerade läuft, Start: null */
   private presenceUserId: string | null = null;
+  /** presenceJoined = ob der Presence-Channel verbunden ist (erst dann darf getrackt werden), Start: false */
+  private presenceJoined = false;
+  /** awayUserIds = Signal mit Menge (Set) von User IDs, die online, aber abwesend sind, Start: leer */
+  awayUserIds = signal<Set<string>>(new Set());
+  /** myStatus = eigener Status, den wir an die anderen schicken, Start: 'online' */
+  private myStatus: 'online' | 'away' = 'online';
+  /** idleTimer = Timer, der nach awayAfterMs ohne Aktivität auf 'away' schaltet, Start: undefined */
+  private idleTimer: ReturnType<typeof setTimeout> | undefined;
+  /** awayAfterMs = nach wie vielen Millisekunden ohne Maus/Tastatur man abwesend ist, Wert: 5 Minuten */
+  private awayAfterMs = 5 * 60 * 1000;
 
   /** guestEmail = E-Mail vom Gast-Account */
   guestEmail = 'gast@dabubble.de';
@@ -93,6 +104,8 @@ export class Supabase {
       /** führe Funktion onUserChanged(User ID) aus, aber erst nach dem Callback (setTimeout) */
       setTimeout(() => this.onUserChanged(userId));
     });
+    /** führe Funktion startAwayDetection() aus (erkennt, ob ich abwesend bin) */
+    this.startAwayDetection();
   }
 
   /**
@@ -630,17 +643,17 @@ export class Supabase {
     this.presenceChannel
       /** wenn (Online-Liste ändert sich) dann */
       .on('presence', { event: 'sync' }, () => {
-        /** state = aktuelle Online-Liste */
-        const state = this.presenceChannel!.presenceState();
-        /** onlineUserIds = alle Keys (User IDs) aus state */
-        this.onlineUserIds.set(new Set(Object.keys(state)));
+        /** führe Funktion updatePresenceState() aus */
+        this.updatePresenceState();
       })
       /** Channel starten, dann prüfe Status */
       .subscribe(async (status) => {
         /** wenn (Status ist verbunden) dann */
         if (status === 'SUBSCRIBED') {
-          /** warte auf: trage mich in Online-Liste ein (mit Zeitpunkt) */
-          await this.presenceChannel!.track({ online_at: new Date().toISOString() });
+          /** presenceJoined = true (ab jetzt darf getrackt werden) */
+          this.presenceJoined = true;
+          /** warte auf: trage mich mit meinem Status in die Online-Liste ein */
+          await this.trackPresence();
         }
       });
   }
@@ -656,8 +669,12 @@ export class Supabase {
     const channel = this.presenceChannel;
     /** presenceChannel = undefined */
     this.presenceChannel = undefined;
+    /** presenceJoined = false */
+    this.presenceJoined = false;
     /** onlineUserIds = leere Menge */
     this.onlineUserIds.set(new Set());
+    /** awayUserIds = leere Menge */
+    this.awayUserIds.set(new Set());
     /** warte auf: entferne channel */
     await this.supabase.removeChannel(channel);
   }
@@ -672,6 +689,99 @@ export class Supabase {
   isOnline(userId: string) {
     /** gib zurück: true, wenn (User ID ist in onlineUserIds), sonst false */
     return this.onlineUserIds().has(userId);
+  }
+
+  /**
+   * Gibt den Status eines Users zurück: 'online', 'away' oder 'offline'.
+   * Returns a user's status: 'online', 'away' or 'offline'.
+   *
+   * @param userId - ID des Users. / ID of the user.
+   * @returns Status vom User. / The user's status.
+   */
+  getStatus(userId: string): UserStatus {
+    /** wenn (User ist nicht in der Online-Liste) dann gib 'offline' zurück */
+    if (!this.isOnline(userId)) return 'offline';
+    /** wenn (User ist in awayUserIds) dann gib 'away' zurück */
+    if (this.awayUserIds().has(userId)) return 'away';
+    /** sonst gib 'online' zurück */
+    return 'online';
+  }
+
+  /**
+   * Liest die Presence-Liste aus: wer ist da, und wer davon ist in allen offenen Tabs abwesend.
+   * Reads the presence list: who is there, and who of them is away in all open tabs.
+   */
+  private updatePresenceState() {
+    /** state = aktuelle Online-Liste: pro User ID eine Liste von Einträgen (ein Eintrag pro offenem Tab) */
+    const state = this.presenceChannel!.presenceState<{ status?: string }>();
+    /** awayIds = leere Menge für abwesende User */
+    const awayIds = new Set<string>();
+    /** für jede User ID mit ihren Einträgen */
+    for (const [userId, entries] of Object.entries(state)) {
+      /** wenn (alle Tabs vom User melden 'away') dann User ID zu awayIds hinzufügen */
+      if (entries.every(entry => entry.status === 'away')) awayIds.add(userId);
+    }
+    /** onlineUserIds = alle Keys (User IDs) aus state */
+    this.onlineUserIds.set(new Set(Object.keys(state)));
+    /** awayUserIds = awayIds */
+    this.awayUserIds.set(awayIds);
+  }
+
+  /**
+   * Schickt meinen aktuellen Status an den Presence-Channel (nur wenn er verbunden ist).
+   * Sends my current status to the presence channel (only if it is connected).
+   */
+  private async trackPresence() {
+    /** wenn (kein Presence-Channel oder noch nicht verbunden) dann beende Funktion */
+    if (!this.presenceChannel || !this.presenceJoined) return;
+    /** warte auf: trage mich mit Zeitpunkt und Status ein */
+    await this.presenceChannel.track({ online_at: new Date().toISOString(), status: this.myStatus });
+  }
+
+  /**
+   * Hört auf Tab-Wechsel und Maus/Tastatur, um den eigenen Status zwischen 'online' und 'away' umzuschalten.
+   * Listens for tab changes and mouse/keyboard to switch the own status between 'online' and 'away'.
+   */
+  private startAwayDetection() {
+    /** wenn (Tab sichtbar/unsichtbar wird) dann führe Funktion onActivity() aus */
+    document.addEventListener('visibilitychange', () => this.onActivity());
+    /** für jedes Aktivitäts-Ereignis (Maus, Tastatur, Klick, Touch) */
+    for (const eventName of ['mousemove', 'keydown', 'click', 'touchstart']) {
+      /** wenn (Ereignis passiert) dann führe Funktion onActivity() aus */
+      document.addEventListener(eventName, () => this.onActivity(), { passive: true });
+    }
+    /** führe Funktion onActivity() einmal aus (Timer starten) */
+    this.onActivity();
+  }
+
+  /**
+   * Reagiert auf Aktivität: Tab versteckt = abwesend, sonst online und Timer bis "abwesend" neu starten.
+   * Reacts to activity: hidden tab = away, otherwise online and restart the timer until "away".
+   */
+  private onActivity() {
+    /** alten Timer stoppen */
+    clearTimeout(this.idleTimer);
+    /** wenn (Tab ist versteckt) dann Status 'away' setzen und beende Funktion */
+    if (document.hidden) return this.setMyStatus('away');
+    /** Status 'online' setzen */
+    this.setMyStatus('online');
+    /** idleTimer = nach awayAfterMs ohne Aktivität Status 'away' setzen */
+    this.idleTimer = setTimeout(() => this.setMyStatus('away'), this.awayAfterMs);
+  }
+
+  /**
+   * Setzt den eigenen Status und schickt ihn nur dann neu, wenn er sich wirklich geändert hat.
+   * Sets the own status and only sends it again if it really changed.
+   *
+   * @param status - neuer Status. / new status.
+   */
+  private setMyStatus(status: 'online' | 'away') {
+    /** wenn (Status ist schon so) dann beende Funktion (nicht bei jeder Mausbewegung senden) */
+    if (this.myStatus === status) return;
+    /** myStatus = status */
+    this.myStatus = status;
+    /** führe Funktion trackPresence() aus */
+    this.trackPresence();
   }
 
   /**

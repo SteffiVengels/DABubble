@@ -19,7 +19,7 @@
     <button type="button" class="result-item" (click)="openSearchUser(user)">
         <div class="result-avatar">
             <img [src]="user.avatar" alt="">
-            <div class="status" [class.online]="supabase.isOnline(user.id)"></div>
+            <app-status-dot [userId]="user.id" />
         </div>
         <p>{{ user.name }}</p>
     </button>

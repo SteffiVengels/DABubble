@@ -51,7 +51,7 @@
             [class.active]="chatState.activeDirectMessageUser()?.id === user.id" [class.unread]="userUnread > 0">
             <div class="profile-img">
                 <img [src]="user.avatar" alt="Profilbild">
-                <div class="status" [class.online]="supabase.isOnline(user.id)"></div>
+                <app-status-dot [userId]="user.id" />
             </div>
             <p>{{ user.name }} @if (user.id === supabase.currentUserId()) { <span>(Du)</span> }</p>
             @if (userUnread > 0) {

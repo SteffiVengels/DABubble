@@ -5,6 +5,7 @@ import { Search } from '../../../search';
 import { Channel } from '../../interfaces/channel';
 import { User } from '../../interfaces/user';
 import { Message } from '../../interfaces/message';
+import { StatusDot } from '../status-dot/status-dot';
 
 /**
  * Suchfeld mit Ergebnisliste (Channels, Personen, Nachrichten) – im Header und im mobilen Workspace-Menü.
@@ -12,7 +13,7 @@ import { Message } from '../../interfaces/message';
  */
 @Component({
   selector: 'app-search-bar',
-  imports: [],
+  imports: [StatusDot],
   templateUrl: './search-bar.html',
   styleUrl: './search-bar.scss',
   host: {

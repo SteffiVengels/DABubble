@@ -1,13 +1,17 @@
 import { Component, ElementRef, inject, input, output, signal, viewChild } from '@angular/core';
 import { Supabase } from '../../../supabase';
+import { StatusDot } from '../status-dot/status-dot';
+import { statusLabels } from '../../interfaces/user-status';
 
 @Component({
   selector: 'app-profile-dialog',
-  imports: [],
+  imports: [StatusDot],
   templateUrl: './profile-dialog.html',
   styleUrl: './profile-dialog.scss',
 })
 export class ProfileDialog {
+  /** statusLabels = deutscher Text pro Online-Status ('Aktiv', 'Abwesend', 'Offline') */
+  statusLabels = statusLabels;
   /** supabase = Supabase Service */
   supabase = inject(Supabase);
   /** dialog = Referenz auf das <dialog>-Element im Template */

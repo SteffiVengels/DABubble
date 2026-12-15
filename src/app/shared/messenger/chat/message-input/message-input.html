@@ -7,7 +7,7 @@
         <button type="button" class="mention-item" (click)="insertMention(user.name)">
             <div class="mention-avatar">
                 <img [src]="user.avatar" alt="">
-                <div class="status" [class.online]="supabase.isOnline(user.id)"></div>
+                <app-status-dot [userId]="user.id" />
             </div>
             <p>{{ user.name }}</p>
         </button>

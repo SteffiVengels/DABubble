@@ -21,7 +21,7 @@
             <p class="profile-name">{{ user.name }}</p>
             <div class="profile-img">
                 <img [src]="user.avatar" alt="Profilbild">
-                <div class="status status-big" [class.online]="supabase.isOnline(user.id)"></div>
+                <app-status-dot [userId]="user.id" [big]="true" />
             </div>
             }
             <span class="profile-icon"></span>
