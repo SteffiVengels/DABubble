@@ -22,7 +22,7 @@
                         <button class="save-button" aria-label="Speichern" (click)="saveChannelName()"><span class="button-text">Speichern</span></button>
                         } @else {
                         <button class="edit-button" aria-label="Bearbeiten"
-                            (click)="channelNameInput.set(channel().name); editingChannelName.set(true)"><span
+                            (click)="channelNameInput.set(channel().name); nameError.set(''); editingChannelName.set(true)"><span
                                 class="button-text">Bearbeiten</span></button>
                         }
                     </div>
@@ -30,8 +30,11 @@
                     <div class="input">
                         <span class="hashtag-icon"></span>
                         <input type="text" [value]="channelNameInput()"
-                            (input)="channelNameInput.set($any($event.target).value)">
+                            (input)="channelNameInput.set($any($event.target).value); nameError.set('')">
                     </div>
+                    @if (nameError()) {
+                    <p class="field-error" role="alert">{{ nameError() }}</p>
+                    }
                     } @else {
                     <p><span class="hashtag-icon"></span>{{ channel().name }}</p>
                     }
@@ -43,15 +46,18 @@
                         <button class="save-button" aria-label="Speichern" (click)="saveChannelDescription()"><span class="button-text">Speichern</span></button>
                         } @else {
                         <button class="edit-button" aria-label="Bearbeiten"
-                            (click)="channelDescriptionInput.set(channel().description ?? ''); editingChannelDescription.set(true)"><span
+                            (click)="channelDescriptionInput.set(channel().description ?? ''); descriptionError.set(''); editingChannelDescription.set(true)"><span
                                 class="button-text">Bearbeiten</span></button>
                         }
                     </div>
                     @if (editingChannelDescription()) {
                     <div class="input">
                         <input type="text" [value]="channelDescriptionInput()"
-                            (input)="channelDescriptionInput.set($any($event.target).value)">
+                            (input)="channelDescriptionInput.set($any($event.target).value); descriptionError.set('')">
                     </div>
+                    @if (descriptionError()) {
+                    <p class="field-error" role="alert">{{ descriptionError() }}</p>
+                    }
                     } @else {
                     <p>
                         {{ channel().description }}

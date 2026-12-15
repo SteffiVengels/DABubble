@@ -87,4 +87,23 @@ export class Search {
         /** gib zurück: Ergebnisse umgedreht (neueste Nachricht zuerst) */
         return results.reverse();
     }
+
+  /**
+   * Prüft, ob es schon einen Channel mit diesem Namen gibt (Groß-/Kleinschreibung egal).
+   * Checks whether a channel with this name already exists (case-insensitive).
+   * @param name - gewünschter Channel-Name / desired channel name
+   * @param exceptChannelId - ID vom Channel, der ignoriert wird (beim Umbenennen der eigene), Start: null
+   * @returns true, wenn der Name vergeben ist / true if the name is taken
+   */
+  isChannelNameTaken(name: string, exceptChannelId: number | null = null) {
+    /** search = vorbereiteter Name */
+    const search = this.normalize(name);
+    /** gib zurück: gibt es in allen channels einen Channel */
+    return this.supabase.channels().some(channel =>
+      /** mit (gleichem Namen, klein geschrieben) */
+      channel.name.toLowerCase() === search &&
+      /** und (nicht der ignorierte Channel) */
+      channel.id !== exceptChannelId
+    );
+  }
 }

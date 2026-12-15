@@ -4,6 +4,7 @@ import { RouterLink, Router } from '@angular/router';
 import { Supabase } from '../../../../supabase';
 import { ChooseAvatar } from './choose-avatar/choose-avatar';
 import { Toast } from '../../../toast/toast';
+import { emailValidator, normalizeEmail } from '../../../validators/email-validator';
 
 
 @Component({
@@ -34,8 +35,8 @@ export class SignUp {
   signUpForm = new FormGroup({
     /** name = Pflichtfeld */
     name: new FormControl('', [Validators.required]),
-    /** email = Pflichtfeld, muss gültige E-Mail sein */
-    email: new FormControl('', [Validators.required, Validators.email]),
+    /** email = Pflichtfeld, muss gültige E-Mail sein (eigene Regel, Leerzeichen am Rand sind erlaubt) */
+    email: new FormControl('', [Validators.required, emailValidator]),
     /** password = Pflichtfeld, mindestens 8 Zeichen */
     password: new FormControl('', [Validators.required, Validators.minLength(8)]),
     /** privacyPolicy = Checkbox, muss angehakt sein */
@@ -49,8 +50,8 @@ export class SignUp {
   async goToAvatar() {
     /** wenn (Formular ist ungültig) dann beende Funktion */
     if (this.signUpForm.invalid) return;
-    /** email = E-Mail aus Formular, sonst leerer Text */
-    const email = this.signUpForm.getRawValue().email ?? '';
+    /** email = E-Mail aus Formular, ohne Leerzeichen am Rand und klein geschrieben */
+    const email = normalizeEmail(this.signUpForm.getRawValue().email);
     /** taken = warte auf: emailExists(E-Mail) */
     const taken = await this.dbService.emailExists(email);
     /** emailTaken = taken */
@@ -77,9 +78,11 @@ export class SignUp {
    */
   async createAccount(avatar: string) {
     /** name, email, password, privacyPolicy = Werte aus Formular */
-    const { name, email, password, privacyPolicy } = this.signUpForm.getRawValue();
+    const { name, email: rawEmail, password, privacyPolicy } = this.signUpForm.getRawValue();
+    /** email = E-Mail ohne Leerzeichen am Rand und klein geschrieben (so wird sie gespeichert) */
+    const email = normalizeEmail(rawEmail);
     /** authUser = warte auf: signUp(E-Mail, Passwort) */
-    const authUser = await this.dbService.signUp(email ?? '', password ?? '');
+    const authUser = await this.dbService.signUp(email, password ?? '');
     /** wenn (authUser ist nicht vorhanden) gib showSignUpError() zurück */
     if (!authUser) return this.showSignUpError();
     /** newUser = warte auf: addUser(Profildaten) */
@@ -88,8 +91,8 @@ export class SignUp {
       id: authUser.id,
       /** name = Name, sonst leerer Text */
       name: name ?? '',
-      /** email = E-Mail, sonst leerer Text */
-      email: email ?? '',
+      /** email = bereinigte E-Mail */
+      email,
       /** privacy_policy = Checkbox-Wert, sonst false */
       privacy_policy: privacyPolicy ?? false,
       /** avatar = gewählter Avatar */

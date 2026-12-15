@@ -1,9 +1,10 @@
-import { Component, ElementRef, computed, inject, input, signal, viewChild } from '@angular/core';
+import { Component, ElementRef, computed, effect, inject, input, signal, viewChild } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { EmojiPicker } from '../../emoji-picker/emoji-picker';
 import { Emoji } from '../../../interfaces/emoji';
 import { Supabase } from '../../../../supabase';
 import { Search } from '../../../../search';
+import { ChatState } from '../../../../chat-state';
 
 /**
  * Eingabefeld für neue Nachrichten (Channel, Direktnachricht oder später Thread).
@@ -23,6 +24,9 @@ export class MessageInput {
   /** placeholder = Text, der im leeren Eingabefeld steht (kommt von der Eltern-Komponente), Start: leer */
   placeholder = input('');
 
+  /** focusOnChatChange = ob das Textfeld beim Wechsel des Chats automatisch fokussiert wird (nur im Haupt-Chat), Start: false */
+  focusOnChatChange = input(false);
+
   /**
    * sendMessage = Funktion von der Eltern-Komponente, die den Text wirklich speichert (Pflicht-Input).
    * Sie bekommt den Text und gibt true (gespeichert) oder false (Fehler) zurück.
@@ -40,6 +44,22 @@ export class MessageInput {
   supabase = inject(Supabase);
   /** search = Search Service (filtert User und Channels) */
   search = inject(Search);
+  /** chatState = ChatState Service (welcher Chat offen ist) */
+  chatState = inject(ChatState);
+
+  /**
+   * Setzt beim Wechsel des Chats den Fokus ins Textfeld, damit man sofort schreiben kann.
+   * Puts the focus into the text field when the chat changes, so you can start typing right away.
+   */
+  constructor() {
+    /** effect = läuft jedes Mal, wenn sich der offene Chat ändert */
+    effect(() => {
+      /** activeChat lesen, damit der effect bei jedem Chat-Wechsel neu läuft */
+      this.chatState.activeChat();
+      /** wenn (Fokus beim Chat-Wechsel gewünscht) dann Textfeld fokussieren */
+      if (this.focusOnChatChange()) this.textarea().nativeElement.focus();
+    });
+  }
 
   /** textarea = Referenz auf das Textfeld (per #textarea im Template), um den Cursor lesen und setzen zu können */
   textarea = viewChild.required<ElementRef<HTMLTextAreaElement>>('textarea');

@@ -66,6 +66,11 @@ input[type="radio"] {
     text-align: right;
 }
 
+.field-error {
+    color: var(--error);
+    font-size: 0.875rem;
+}
+
 @media (min-width: 1025px) and (max-width: 1600px), (max-width: 768px) {
     .create-channel-inner {
         padding: 20px 16px;

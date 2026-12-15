@@ -1,6 +1,7 @@
 import { Component, computed, inject, input, output, signal } from '@angular/core';
 import { Supabase } from '../../../../supabase';
 import { ChatState } from '../../../../chat-state';
+import { Search } from '../../../../search';
 import { Channel } from '../../../interfaces/channel';
 import { User } from '../../../interfaces/user';
 
@@ -19,6 +20,8 @@ export class ChannelHeader {
   supabase = inject(Supabase);
   /** chatState = ChatState Service (welcher Chat offen ist) */
   chatState = inject(ChatState);
+  /** search = Search Service (prüft, ob ein Channel-Name schon vergeben ist) */
+  search = inject(Search);
 
   /** channel = Channel, dessen Kopf angezeigt wird (Pflicht-Input von der Eltern-Komponente) */
   channel = input.required<Channel>();
@@ -39,11 +42,15 @@ export class ChannelHeader {
   editingChannelName = signal(false);
   /** channelNameInput = aktueller Wert im Input für den Channel-Namen, Start: leer */
   channelNameInput = signal('');
+  /** nameError = Fehlermeldung unter dem Channel-Namen, Start: leer (keine Meldung) */
+  nameError = signal('');
 
   /** editingChannelDescription = Signal, ob die Beschreibung gerade bearbeitet wird, Start: false */
   editingChannelDescription = signal(false);
   /** channelDescriptionInput = aktueller Wert im Input für die Beschreibung, Start: leer */
   channelDescriptionInput = signal('');
+  /** descriptionError = Fehlermeldung unter der Beschreibung, Start: leer (keine Meldung) */
+  descriptionError = signal('');
 
   /** isSaving = ob gerade gespeichert wird (Button sperren gegen Doppelklick), Start: false */
   isSaving = signal(false);
@@ -164,8 +171,16 @@ export class ChannelHeader {
     const name = this.channelNameInput().trim();
     /** wenn (Name ist leer) dann beende Funktion */
     if (!name) return;
+    /** taken = ob ein anderer Channel schon so heißt (der eigene Channel zählt nicht) */
+    const taken = this.search.isChannelNameTaken(name, this.channel().id);
+    /** nameError = wenn (vergeben) dann Meldung, sonst leer */
+    this.nameError.set(taken ? 'Einen Channel mit diesem Namen gibt es schon.' : '');
+    /** wenn (vergeben) dann beende Funktion */
+    if (taken) return;
     /** success = warte auf: updateChannel(Channel ID, neuer Name) */
     const success = await this.supabase.updateChannel(this.channel().id, { name });
+    /** nameError = wenn (Fehler) dann Meldung, sonst leer */
+    this.nameError.set(success ? '' : 'Der Name konnte nicht gespeichert werden. Bitte versuche es erneut.');
     /** wenn (success) dann editingChannelName = false (Bearbeiten-Modus beenden) */
     if (success) this.editingChannelName.set(false);
   }
@@ -181,6 +196,8 @@ export class ChannelHeader {
     if (!description) return;
     /** success = warte auf: updateChannel(Channel ID, neue Beschreibung) */
     const success = await this.supabase.updateChannel(this.channel().id, { description });
+    /** descriptionError = wenn (Fehler) dann Meldung, sonst leer */
+    this.descriptionError.set(success ? '' : 'Die Beschreibung konnte nicht gespeichert werden. Bitte versuche es erneut.');
     /** wenn (success) dann editingChannelDescription = false (Bearbeiten-Modus beenden) */
     if (success) this.editingChannelDescription.set(false);
   }

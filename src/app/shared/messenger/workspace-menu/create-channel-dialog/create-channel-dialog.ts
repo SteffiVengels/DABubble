@@ -1,6 +1,7 @@
 import { Component, ElementRef, viewChild, signal, inject, computed } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Supabase } from '../../../../supabase';
+import { Search } from '../../../../search';
 import { User } from '../../../interfaces/user';
 
 /** Komponente = Dialog zum Erstellen eines neuen Channels (Schritt 1: Name/Beschreibung, Schritt 2: Mitglieder) */
@@ -29,6 +30,8 @@ export class CreateChannelDialog {
   memberMode = signal<'all' | 'specific'>('all');
   /** supabase = Supabase Service */
   supabase = inject(Supabase);
+  /** search = Search Service (prüft, ob ein Channel-Name schon vergeben ist) */
+  search = inject(Search);
 
   /** memberSearch = Text im Suchfeld "Name eingeben", Start: leer */
   memberSearch = signal('');
@@ -38,6 +41,8 @@ export class CreateChannelDialog {
   isSaving = signal(false);
   /** saveError = ob beim Speichern ein Fehler kam (Meldung anzeigen), Start: false */
   saveError = signal(false);
+  /** nameTaken = ob es den eingegebenen Channel-Namen schon gibt (Meldung anzeigen), Start: false */
+  nameTaken = signal(false);
 
   /** filteredUsers = User, die zum Suchtext passen und noch nicht ausgewählt sind */
   filteredUsers = computed(() => {
@@ -90,6 +95,10 @@ export class CreateChannelDialog {
   goToMembers() {
     /** wenn (Formular ist ungültig) dann beende Funktion */
     if (this.createChannelForm.invalid) return;
+    /** nameTaken = ob der Name ohne Leerzeichen am Rand schon vergeben ist */
+    this.nameTaken.set(this.search.isChannelNameTaken(this.createChannelForm.value.name!.trim()));
+    /** wenn (Name vergeben) dann beende Funktion (Meldung erscheint unter dem Feld) */
+    if (this.nameTaken()) return;
     /** step = 'members' */
     this.step.set('members');
   }
@@ -201,5 +210,7 @@ export class CreateChannelDialog {
     this.selectedUsers.set([]);
     /** saveError = false */
     this.saveError.set(false);
+    /** nameTaken = false */
+    this.nameTaken.set(false);
   }
 }

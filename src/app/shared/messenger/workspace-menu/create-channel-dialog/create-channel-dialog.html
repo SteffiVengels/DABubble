@@ -12,8 +12,12 @@
                 <label for="name">Channel-Name</label>
                 <div class="input">
                     <span class="icon" aria-hidden="true">#</span>
-                    <input type="text" id="name" formControlName="name" placeholder="z.B. Kooperationsprojekte">
+                    <input type="text" id="name" formControlName="name" placeholder="z.B. Kooperationsprojekte"
+                        (input)="nameTaken.set(false)">
                 </div>
+                @if (nameTaken()) {
+                <p class="field-error" role="alert">Einen Channel mit diesem Namen gibt es schon.</p>
+                }
             </div>
             <div class="input-fields">
                 <label for="description">Beschreibung <span>(optional)</span></label>

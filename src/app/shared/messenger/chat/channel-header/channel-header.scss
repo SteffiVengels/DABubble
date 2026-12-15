@@ -158,6 +158,11 @@
     border-radius: 0 30px 30px 30px;
 }
 
+.field-error {
+    color: var(--error);
+    font-size: 0.875rem;
+}
+
 @media (min-width: 1025px) and (max-width: 1600px),
 (max-width: 768px) {
     .edit-channel-panel {

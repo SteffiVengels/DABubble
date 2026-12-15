@@ -2,6 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import { RouterLink, Router } from '@angular/router';
 import { Supabase } from '../../../../supabase';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { emailValidator, normalizeEmail } from '../../../validators/email-validator';
 
 @Component({
   selector: 'app-log-in',
@@ -18,7 +19,7 @@ export class LogIn {
   /** logInForm = Formular mit E-Mail und Passwort */
   logInForm = new FormGroup({
     /** email = Pflichtfeld, muss gültige E-Mail sein */
-    email: new FormControl('', [Validators.required, Validators.email]),
+    email: new FormControl('', [Validators.required, emailValidator]),
     /** password = Pflichtfeld, mindestens 8 Zeichen */
     password: new FormControl('', [Validators.required, Validators.minLength(8)]),
   });
@@ -36,7 +37,7 @@ export class LogIn {
     /** email, password = Werte aus Formular */
     const { email, password } = this.logInForm.getRawValue();
     /** user = warte auf: signIn(E-Mail, Passwort) */
-    const user = await this.dbService.signIn(email ?? '', password ?? '');
+    const user = await this.dbService.signIn(normalizeEmail(email), password ?? '');
     /** zeige user in Konsole */
     console.log('Login-Ergebnis:', user);
     /** loginError = true, wenn kein user, sonst false */
