@@ -13,10 +13,7 @@ import { StatusDot } from '../status-dot/status-dot';
   styleUrl: './workspace-menu.scss',
 })
 export class WorkspaceMenu {
-  /** supabase = Supabase Service */
   supabase = inject(Supabase);
-  /** chatState = ChatState Service (welcher Chat offen ist) */
   chatState = inject(ChatState);
-  /** unread = Unread Service (Ungelesen-Zahlen, markiert offene Chats automatisch als gelesen) */
   unread = inject(Unread);
 }

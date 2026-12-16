@@ -58,7 +58,7 @@
             @for (group of reactionGroups(); track group.code) {
             <button type="button" class="reaction-chip" [class.own]="group.reactedByMe"
                 [class.over-desktop]="$index >= maxReactionsDesktop" [class.over-mobile]="$index >= maxReactionsMobile"
-                (click)="supabase.toggleReaction(msg.id, group.code)">
+                (click)="reactionActions.toggleReaction(msg.id, group.code)">
                 <img [src]="getEmojiPath(group.code)" alt="">
                 <span>{{ group.count }}</span>
                 <span class="reaction-tooltip">
@@ -81,7 +81,7 @@
     <div class="reaction-bar">
         @for (code of recentEmojis(); track code) {
         <button type="button" class="reaction-recent" aria-label="Mit Emoji reagieren"
-            (click)="supabase.toggleReaction(msg.id, code); $event.stopPropagation()">
+            (click)="reactionActions.toggleReaction(msg.id, code); $event.stopPropagation()">
             <img [src]="getEmojiPath(code)" alt="">
         </button>
         }

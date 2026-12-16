@@ -1,6 +1,10 @@
-import { Component, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
+import { Session } from './session';
 
+/**
+ * Root component of the app. Starts the Session so login and logout are handled on every page.
+ */
 @Component({
   selector: 'app-root',
   imports: [RouterOutlet],
@@ -8,6 +12,7 @@ import { RouterOutlet } from '@angular/router';
   styleUrl: './app.scss'
 })
 export class App {
-  /** title = Signal mit dem Namen der App, Start: 'DABubble' */
+  private session = inject(Session);
+
   protected readonly title = signal('DABubble');
 }

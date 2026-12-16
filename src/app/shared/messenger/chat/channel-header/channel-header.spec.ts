@@ -14,7 +14,6 @@ describe('ChannelHeader', () => {
 
     fixture = TestBed.createComponent(ChannelHeader);
     component = fixture.componentInstance;
-    /** channel = Pflicht-Input, im Test ein Beispiel-Channel */
     fixture.componentRef.setInput('channel', {
       id: 1, created_at: new Date().toISOString(), name: 'Test', description: null,
       created_by: 'u1', memberIds: ['u1'],

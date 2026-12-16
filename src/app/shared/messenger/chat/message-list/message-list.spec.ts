@@ -14,7 +14,6 @@ describe('MessageList', () => {
 
     fixture = TestBed.createComponent(MessageList);
     component = fixture.componentInstance;
-    /** messages = Pflicht-Input, im Test eine leere Liste */
     fixture.componentRef.setInput('messages', []);
     fixture.detectChanges();
   });

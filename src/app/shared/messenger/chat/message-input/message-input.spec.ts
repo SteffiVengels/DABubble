@@ -14,7 +14,6 @@ describe('MessageInput', () => {
 
     fixture = TestBed.createComponent(MessageInput);
     component = fixture.componentInstance;
-    /** sendMessage = Pflicht-Input, im Test eine Funktion, die immer true zurückgibt */
     fixture.componentRef.setInput('sendMessage', async () => true);
     fixture.detectChanges();
   });

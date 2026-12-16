@@ -47,7 +47,7 @@
                 <button (click)="editName.set(user.name); changeName.set(true)">Bearbeiten</button>
             </div>
             <div class="profile-details-middle">
-                @let status = supabase.getStatus(user.id);
+                @let status = presence.getStatus(user.id);
                 <app-status-dot [userId]="user.id" [big]="true" [inline]="true" />
                 <p class="status-text" [class.online-text]="status === 'online'" [class.away-text]="status === 'away'">
                     {{ statusLabels[status] }}
