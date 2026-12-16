@@ -52,6 +52,8 @@
     }
 </section>
 
+<app-new-message-toast />
+
 <app-user-profile-dialog (messageClick)="openMessage($event)" />
 <app-profile-dialog #ownChatProfile [centered]="true" [showMessageButton]="true"
     (messageClick)="openMessage(supabase.currentUserId() ?? '')" />

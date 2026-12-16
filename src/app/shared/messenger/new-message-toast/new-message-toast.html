@@ -1,0 +1,12 @@
+@if (messageToast.notice(); as notice) {
+<button type="button" class="new-message-toast" [class.leaving]="messageToast.leaving()"
+    (click)="messageToast.openChat()">
+    @if (notice.avatar) {
+    <img [src]="notice.avatar" alt="">
+    }
+    <span class="text">
+        <span class="name">{{ notice.name }}</span>
+        <span class="place">{{ notice.place }}</span>
+    </span>
+</button>
+}

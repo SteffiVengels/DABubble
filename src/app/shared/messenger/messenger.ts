@@ -11,13 +11,14 @@ import { ChatState } from '../../chat-state';
 import { User } from '../interfaces/user';
 import { SearchBar } from './search-bar/search-bar';
 import { StatusDot } from './status-dot/status-dot';
+import { NewMessageToast } from './new-message-toast/new-message-toast';
 
 /**
  * Messenger page: header, workspace menu, main chat, thread and the profile dialogs.
  */
 @Component({
   selector: 'app-messenger',
-  imports: [WorkspaceMenu, MainChat, Threads, ProfileDialog, UserProfileDialog, RouterLink, SearchBar, StatusDot],
+  imports: [WorkspaceMenu, MainChat, Threads, ProfileDialog, UserProfileDialog, RouterLink, SearchBar, StatusDot, NewMessageToast],
   templateUrl: './messenger.html',
   styleUrl: './messenger.scss',
 })

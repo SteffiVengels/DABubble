@@ -4,6 +4,8 @@ import { supabaseClient } from './supabase-client';
 import { Supabase } from './supabase';
 import { Presence } from './presence';
 import { Auth } from './auth';
+import { MessageToast } from './message-toast';
+import { Message } from './shared/interfaces/message';
 
 /**
  * Reacts to login, logout and account switches: loads the data, starts Realtime and the online status.
@@ -15,6 +17,7 @@ export class Session {
   private supabase = inject(Supabase);
   private presence = inject(Presence);
   private auth = inject(Auth);
+  private messageToast = inject(MessageToast);
 
   private usersRealtime: RealtimeChannel | undefined;
   private channelsRealtime: RealtimeChannel | undefined;
@@ -89,10 +92,12 @@ export class Session {
 
   /**
    * Listens for changes to messages, direct_conversations and reactions via Realtime and reloads the matching list.
+   * New messages are also passed on to the message toast.
    */
   private subscribeToMessages() {
     this.messagesRealtime = supabaseClient.channel('messages');
     this.messagesRealtime.on('postgres_changes', { event: '*', schema: 'public', table: 'messages' }, () => this.supabase.getMessages());
+    this.messagesRealtime.on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, (payload) => this.messageToast.onNewMessage(payload.new as Message));
     this.messagesRealtime.on('postgres_changes', { event: '*', schema: 'public', table: 'direct_conversations' }, () => this.supabase.getConversations());
     this.messagesRealtime.on('postgres_changes', { event: '*', schema: 'public', table: 'reactions' }, () => this.supabase.getReactions());
     this.messagesRealtime.subscribe((status, error) => this.logRealtimeError(status, error));
