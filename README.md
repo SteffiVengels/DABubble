@@ -11,6 +11,10 @@
   <img src="https://img.shields.io/badge/SCSS-Styles-CC6699?logo=sass&logoColor=white" alt="SCSS">
 </p>
 
+<p align="center">
+  <img src="docs/dabubble-messenger.png" alt="DABubble messenger with channel list, main chat and an open thread" width="900">
+</p>
+
 ---
 
 ## About
