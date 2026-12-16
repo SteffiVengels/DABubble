@@ -1,6 +1,4 @@
-<p align="center">
-  <img src="public/img/logo_name.png" alt="DABubble logo" width="260">
-</p>
+# DABubble
 
 <p align="center">
   A real-time team messenger inspired by Slack, built with Angular and Supabase.
