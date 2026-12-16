@@ -27,6 +27,12 @@ In DABubble you can chat with your team in channels or send direct messages to s
 You can reply to messages in threads, react with emojis, mention people with `@` and channels
 with `#`, and see at a glance who is online right now.
 
+## Live Demo
+
+Try DABubble here: **[Live Demo] https://dabubble.stefanie-vengels.dev**
+
+No account needed: just click **Gäste-Login** (guest login) on the login page.
+
 ## Features
 
 - **Accounts** – sign up, log in, reset your password, sign in with Google, or try the app as a guest
@@ -51,60 +57,22 @@ with `#`, and see at a glance who is online right now.
 | Backend   | Supabase (Auth, PostgreSQL database, Realtime)         |
 | Tooling   | Angular CLI, Prettier, Karma & Jasmine                 |
 
-## Getting Started
-
-### Requirements
-
-- [Node.js](https://nodejs.org/) (LTS version)
-- [Angular CLI](https://angular.dev/tools/cli): `npm install -g @angular/cli`
-- A [Supabase](https://supabase.com/) project
-
-### Installation
-
-Clone this repository, then install the dependencies in the project folder:
-
-```bash
-npm install
-```
-
-Add your Supabase URL and public (anon) key to `src/environments/environment.ts`:
-
-```ts
-export const environment = {
-  supabaseUrl: 'https://your-project.supabase.co',
-  supabaseKey: 'your-anon-key',
-};
-```
-
-### Run the app
-
-```bash
-npm start
-```
-
-The app opens at `http://localhost:4200/`.
-
-### Build for production
-
-```bash
-npm run build
-```
-
-The finished files are placed in the `dist/` folder.
-
 ## Project Structure
+
+The logic and the UI are kept apart: the services in `src/app/` talk to Supabase,
+the components in `shared/` show the pages and use these services.
 
 ```
 src/app/
-├── auth.ts, session.ts          # login, sign-up and the current user
-├── channel-actions.ts           # create, edit and leave channels
-├── message-actions.ts           # send and edit messages
-├── reaction-actions.ts          # emoji reactions
-├── presence.ts, unread.ts       # online status and unread messages
-├── search.ts, mention-parser.ts # search and @ / # mentions
+├── auth.ts, session.ts          # service: login, sign-up and the current user
+├── channel-actions.ts           # service: create, edit and leave channels
+├── message-actions.ts           # service: send and edit messages
+├── reaction-actions.ts          # service: emoji reactions
+├── presence.ts, unread.ts       # service: online status and unread messages
+├── search.ts, mention-parser.ts # service: search and @ / # mentions
 └── shared/
-    ├── auth/                    # login, sign-up and password pages
-    ├── messenger/               # main chat, threads, menus and dialogs
+    ├── auth/                    # UI: login, sign-up and password pages
+    ├── messenger/               # UI: main chat, threads, menus and dialogs
     ├── interfaces/              # shared TypeScript types
     └── legal-notice/, privacy-police/
 ```
