@@ -162,7 +162,7 @@
                                         [attr.aria-label]="user.name + ' entfernen'"></button>
                                 </span>
                                 }
-                                <input type="text" id="member-search" placeholder="Name eingeben" autocomplete="off"
+                                <input #memberSearchInput type="text" id="member-search" placeholder="Name eingeben" autocomplete="off"
                                     [value]="memberSearch()" (input)="onMemberSearch($event)">
                             </div>
                         </div>
@@ -170,7 +170,7 @@
                         <div class="search-result">
                             <div class="search-result-scroll-area custom-scrollbar">
                                 @for (user of filteredUsers(); track user.id) {
-                                <button type="button" class="direct-message" (click)="addUser(user)">
+                                <button type="button" class="direct-message" (click)="addUser(user, memberSearchInput)">
                                     <div class="profile-img">
                                         <img [src]="user.avatar" alt="Profilbild">
                                         <app-status-dot [userId]="user.id" />

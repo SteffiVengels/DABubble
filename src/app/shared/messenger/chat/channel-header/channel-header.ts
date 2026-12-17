@@ -112,12 +112,14 @@ export class ChannelHeader {
   }
 
   /**
-   * Adds a user to the selection and clears the search field.
+   * Adds a user to the selection, clears the search field and puts the focus back into it.
    * @param user - selected user
+   * @param searchInput - search field that gets the focus again
    */
-  addUser(user: User) {
+  addUser(user: User, searchInput: HTMLInputElement) {
     this.selectedUsers.set([...this.selectedUsers(), user]);
     this.memberSearch.set('');
+    searchInput.focus();
   }
 
   /**
