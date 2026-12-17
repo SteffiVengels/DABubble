@@ -7,6 +7,7 @@ import { LegalNotice } from './shared/legal-notice/legal-notice';
 import { PrivacyPolice } from './shared/privacy-police/privacy-police';
 import { Messenger } from './shared/messenger/messenger';
 import { NewPassword } from './shared/auth/auth-layout/new-password/new-password';
+import { authGuard, guestGuard } from './auth-guard';
 
 export const routes: Routes = [
   { path: '', redirectTo: 'auth/login', pathMatch: 'full' },
@@ -14,9 +15,9 @@ export const routes: Routes = [
     path: 'auth',
     component: AuthLayout,
     children: [
-      { path: 'login', component: LogIn },
-      { path: 'signup', component: SignUp },
-      { path: 'reset-password', component: ResetPassword },
+      { path: 'login', component: LogIn, canActivate: [guestGuard] },
+      { path: 'signup', component: SignUp, canActivate: [guestGuard] },
+      { path: 'reset-password', component: ResetPassword, canActivate: [guestGuard] },
       { path: '', redirectTo: 'login', pathMatch: 'full' },
       { path: 'new-password', component: NewPassword },
 
@@ -24,5 +25,6 @@ export const routes: Routes = [
   },
   { path: 'impressum', component: LegalNotice },
   { path: 'datenschutz', component: PrivacyPolice },
-  { path: 'messenger', component: Messenger },
+  { path: 'messenger', component: Messenger, canActivate: [authGuard] },
+  { path: '**', redirectTo: 'auth/login' },
 ];
