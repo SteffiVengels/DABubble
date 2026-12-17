@@ -27,6 +27,11 @@ export class MessageInput {
   focusOnChatChange = input(false);
 
   /**
+   * IDs of the users that may be mentioned with @ in this chat. null means everyone may be mentioned.
+   */
+  mentionUserIds = input<string[] | null>(null);
+
+  /**
    * sendMessage = function from the parent component that actually saves the text (required input).
    * It receives the text and returns true (saved) or false (error).
    * That is why there is no output(): with an output() we could not wait to see whether sending worked.
@@ -48,7 +53,10 @@ export class MessageInput {
 
   mentionUsers = computed(() => {
     if (this.mentionTrigger() !== '@') return [];
-    return this.search.findUsers(this.mentionTerm());
+    const users = this.search.findUsers(this.mentionTerm());
+    const allowedIds = this.mentionUserIds();
+    if (!allowedIds) return users;
+    return users.filter(user => allowedIds.includes(user.id));
   });
 
   mentionChannels = computed(() => {

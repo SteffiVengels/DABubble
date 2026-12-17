@@ -1,4 +1,4 @@
-import { Component, inject, output } from '@angular/core';
+import { Component, computed, inject, output } from '@angular/core';
 import { Supabase } from '../../../supabase';
 import { MessageActions } from '../../../message-actions';
 import { ChatState } from '../../../chat-state';
@@ -23,6 +23,36 @@ export class Threads {
   state = inject(MessageListState);
 
   showProfile = output<User>();
+
+  mentionUserIds = computed(() => {
+    const parent = this.chatState.threadParent();
+    if (!parent) return [];
+    if (parent.channel_id !== null) return this.getChannelMemberIds(parent.channel_id);
+    return this.getConversationUserIds(parent.conversation_id);
+  });
+
+  /**
+   * Collects the members of the channel the thread belongs to.
+   * @param channelId - ID of the channel
+   * @returns list of user IDs
+   */
+  getChannelMemberIds(channelId: number) {
+    const channel = this.supabase.getChannelById(channelId);
+    if (!channel) return [];
+    return channel.memberIds;
+  }
+
+  /**
+   * Collects the two people of the direct conversation the thread belongs to.
+   * @param conversationId - ID of the direct conversation
+   * @returns list of user IDs
+   */
+  getConversationUserIds(conversationId: number | null) {
+    for (const conversation of this.supabase.directConversations()) {
+      if (conversation.id === conversationId) return [conversation.user1_id, conversation.user2_id];
+    }
+    return [];
+  }
 
   /**
    * Sends a reply to the open thread (passed to <app-message-input>).

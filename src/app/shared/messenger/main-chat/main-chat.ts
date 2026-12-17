@@ -1,4 +1,4 @@
-import { Component, inject, output, signal } from '@angular/core';
+import { Component, computed, inject, output, signal } from '@angular/core';
 import { Supabase } from '../../../supabase';
 import { MessageActions } from '../../../message-actions';
 import { ChatState } from '../../../chat-state';
@@ -27,6 +27,30 @@ export class MainChat {
 
   showProfile = output<User>();
   newMessageRecipient = signal<Recipient | null>(null);
+
+  directMessageMentionIds = computed(() => {
+    const user = this.chatState.activeDirectMessageUser();
+    if (!user) return [];
+    return this.getDirectMessageUserIds(user.id);
+  });
+
+  newMessageMentionIds = computed(() => {
+    const recipient = this.newMessageRecipient();
+    if (!recipient) return null;
+    if (recipient.type === 'channel') return recipient.channel.memberIds;
+    return this.getDirectMessageUserIds(recipient.user.id);
+  });
+
+  /**
+   * Collects the two people of a direct message: the signed-in user and the conversation partner.
+   * @param userId - ID of the conversation partner
+   * @returns list of user IDs
+   */
+  getDirectMessageUserIds(userId: string) {
+    const myId = this.supabase.currentUserId();
+    if (!myId) return [userId];
+    return [myId, userId];
+  }
 
   /**
    * Sends a text to the active channel (passed to <app-message-input>).
