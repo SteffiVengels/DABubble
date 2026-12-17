@@ -32,9 +32,11 @@
                         <input type="text" [value]="channelNameInput()"
                             (input)="channelNameInput.set($any($event.target).value); nameError.set('')">
                     </div>
-                    @if (nameError()) {
-                    <p class="field-error" role="alert">{{ nameError() }}</p>
-                    }
+                    <div class="error-slot">
+                        @if (nameError()) {
+                        <p class="field-error" role="alert">{{ nameError() }}</p>
+                        }
+                    </div>
                     } @else {
                     <p><span class="hashtag-icon"></span>{{ channel().name }}</p>
                     }
@@ -55,9 +57,11 @@
                         <input type="text" [value]="channelDescriptionInput()"
                             (input)="channelDescriptionInput.set($any($event.target).value); descriptionError.set('')">
                     </div>
-                    @if (descriptionError()) {
-                    <p class="field-error" role="alert">{{ descriptionError() }}</p>
-                    }
+                    <div class="error-slot">
+                        @if (descriptionError()) {
+                        <p class="field-error" role="alert">{{ descriptionError() }}</p>
+                        }
+                    </div>
                     } @else {
                     <p>
                         {{ channel().description }}

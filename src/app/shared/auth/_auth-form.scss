@@ -1,6 +1,10 @@
 @use '../go-back';
 
+$error-slot-height: calc(1.2 * 0.778rem + 2px);
+$error-slot-height-long: calc(2.4 * 0.778rem + 2px);
+
 form {
+    --form-gap: 30px;
     max-width: 640px;
     max-height: 800px;
     background-color: white;
@@ -10,9 +14,20 @@ form {
     display: flex;
     flex-direction: column;
     align-items: flex-end;
-    gap: 30px;
     justify-content: space-between;
     position: relative;
+
+    >* {
+        margin-bottom: var(--form-gap);
+    }
+
+    >.width-100 {
+        margin-bottom: calc(var(--form-gap) - #{$error-slot-height});
+    }
+
+    >*:last-child {
+        margin-bottom: 0;
+    }
 
     >p {
         text-align: center;
@@ -232,10 +247,16 @@ input:focus {
     color: var(--text-grey);
 }
 
+.error-slot {
+    font-size: 0.778rem;
+    line-height: 1.2;
+    min-height: $error-slot-height;
+    padding-top: 2px;
+}
+
 .error {
     font-size: 0.778rem;
     color: var(--error);
-    margin-top: 4px;
 }
 
 .avatar-big {
@@ -259,7 +280,7 @@ input:focus {
 @media screen and (max-width:768px) {
 
     form {
-        gap: 20px;
+        --form-gap: 20px;
     }
 
     .actions {
@@ -268,6 +289,14 @@ input:focus {
 
     .go-back {
         top: 40px;
+    }
+
+    .error-slot-long {
+        min-height: $error-slot-height-long;
+    }
+
+    form>.width-100:has(.error-slot-long) {
+        margin-bottom: max(0px, calc(var(--form-gap) - #{$error-slot-height-long}));
     }
 
     .avatar-big {
@@ -280,7 +309,6 @@ input:focus {
 
     form {
         padding: 35px 20px;
-        gap: 20px;
     }
 
     .auth-headline {

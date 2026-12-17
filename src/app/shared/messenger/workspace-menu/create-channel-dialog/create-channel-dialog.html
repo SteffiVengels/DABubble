@@ -15,9 +15,11 @@
                     <input type="text" id="name" formControlName="name" placeholder="z.B. Kooperationsprojekte"
                         (input)="nameTaken.set(false)">
                 </div>
-                @if (nameTaken()) {
-                <p class="field-error" role="alert">Einen Channel mit diesem Namen gibt es schon.</p>
-                }
+                <div class="error-slot">
+                    @if (nameTaken()) {
+                    <p class="field-error" role="alert">Einen Channel mit diesem Namen gibt es schon.</p>
+                    }
+                </div>
             </div>
             <div class="input-fields">
                 <label for="description">Beschreibung <span>(optional)</span></label>
@@ -75,10 +77,10 @@
             }
         </div>
         }
-        @if (saveError()) {
-        <p class="save-error">Channel konnte nicht erstellt werden. Bitte versuche es erneut.</p>
-        }
         <div class="submit-div">
+            @if (saveError()) {
+            <p class="save-error" role="alert">Channel konnte nicht erstellt werden. Bitte versuche es erneut.</p>
+            }
             <button type="button" (click)="createChannel()"
                 [disabled]="isSaving() || (memberMode() === 'specific' && !selectedUsers().length)">
                 Erstellen

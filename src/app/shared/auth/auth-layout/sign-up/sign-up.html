@@ -12,11 +12,13 @@
             <input type="text" id="name" name="name" formControlName="name" autocomplete="name"
                 placeholder="Name und Nachname" required aria-describedby="authHint nameError" aria-invalid="false" />
         </div>
+        <div class="error-slot">
         @if (signUpForm.get('name')?.invalid && signUpForm.get('name')?.touched) {
         <p id="nameError" class="error" role="alert">
             Bitte schreiben Sie einen Namen.
         </p>
         }
+        </div>
     </div>
 
     <div class="width-100">
@@ -27,16 +29,17 @@
                 placeholder="beispielname@email.com" required aria-describedby="authHint emailError"
                 aria-invalid="false" />
         </div>
+        <div class="error-slot error-slot-long">
         @if (signUpForm.get('email')?.invalid && signUpForm.get('email')?.touched) {
         <p id="emailError" class="error" role="alert">
             Diese E-Mail-Adresse ist leider ungültig.
         </p>
-        }
-        @if (emailTaken()) {
+        } @else if (emailTaken()) {
         <p class="error" role="alert">
             Diese E-Mail-Adresse wird bereits verwendet.
         </p>
         }
+        </div>
     </div>
 
     <div class="width-100">
@@ -47,11 +50,13 @@
                 autocomplete="current-password" placeholder="Passwort" required aria-describedby="passwordError"
                 aria-invalid="false" />
         </div>
+        <div class="error-slot">
         @if (signUpForm.get('password')?.invalid && signUpForm.get('password')?.touched) {
         <p id="passwordError" class="error" role="alert">
             Bitte geben Sie ein Passwort ein.
         </p>
         }
+        </div>
     </div>
 
     <div class="width-100">
@@ -63,18 +68,19 @@
                 <a class="forgot" href="#" routerLink="/datenschutz">Datenschutzerklärung</a> zu.
             </label>
         </div>
-        @if (signUpForm.get('privacyPolicy')?.invalid && signUpForm.get('privacyPolicy')?.touched) {
+        <div class="error-slot error-slot-long">
+        @if (signUpForm.get('privacyPolicy')?.invalid && (signUpForm.get('privacyPolicy')?.touched || signUpForm.get('privacyPolicy')?.dirty)) {
         <p id="privacyError" class="error" role="alert">
             Bitte stimmen Sie der Datenschutzerklärung zu.
         </p>
+        } @else if (signUpFailed()) {
+        <p class="error" role="alert">
+            Die Registrierung ist fehlgeschlagen. Bitte versuche es später erneut.
+        </p>
         }
+        </div>
     </div>
 
-    @if (signUpFailed()) {
-    <p class="error" role="alert">
-        Die Registrierung ist fehlgeschlagen. Bitte versuche es später erneut.
-    </p>
-    }
     <button class="next-btn" type="submit" [disabled]="!signUpForm.valid">Weiter</button>
 
 </form>

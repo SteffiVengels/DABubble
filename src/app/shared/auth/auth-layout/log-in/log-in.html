@@ -10,11 +10,13 @@
                 placeholder="beispielname@email.com" aria-describedby="authHint emailError" aria-invalid="false" />
 
         </div>
+        <div class="error-slot">
         @if (logInForm.get('email')?.invalid && logInForm.get('email')?.touched) {
         <p id="emailError" class="error" role="alert">
             Diese E-Mail-Adresse ist leider ungültig.
         </p>
         }
+        </div>
     </div>
 
     <div class="width-100">
@@ -26,11 +28,13 @@
                 aria-invalid="false" />
 
         </div>
+        <div class="error-slot error-slot-long">
         @if ((logInForm.get('password')?.invalid && logInForm.get('password')?.touched) || loginError()) {
         <p id="passwordError" class="error" role="alert">
             Falsches Passwort oder E-Mail.. Bitte noch einmal versuchen.
         </p>
         }
+        </div>
     </div>
 
     <div class="forgot-wrapper">
