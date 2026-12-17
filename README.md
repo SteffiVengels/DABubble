@@ -65,6 +65,7 @@ the components in `shared/` show the pages and use these services.
 ```
 src/app/
 ├── auth.ts, session.ts          # service: login, sign-up and the current user
+├── auth-guard.ts                # route guards: messenger only when signed in
 ├── channel-actions.ts           # service: create, edit and leave channels
 ├── message-actions.ts           # service: send and edit messages
 ├── reaction-actions.ts          # service: emoji reactions
