@@ -5,27 +5,29 @@
             <button class="close-button" (click)="close()"></button>
         </div>
         @if (selectedUser(); as user) {
-        <div class="profile-details-img-wrapper">
-            <img class="profile-details-img" [src]="user.avatar" alt="Profilbild">
-        </div>
-        <div class="gap-15">
-            <div class="profile-details-middle space-between">
-                <p class="profile-details-name">{{ user.name }}</p>
+        <div class="profile-details-content custom-scrollbar">
+            <div class="profile-details-img-wrapper">
+                <img class="profile-details-img" [src]="user.avatar" alt="Profilbild">
             </div>
-            <div class="profile-details-middle">
-                @let status = presence.getStatus(user.id);
-                <app-status-dot [userId]="user.id" [inline]="true" />
-                <p class="status-text" [class.online-text]="status === 'online'" [class.away-text]="status === 'away'">
-                    {{ statusLabels[status] }}
-                </p>
+            <div class="gap-15">
+                <div class="profile-details-middle space-between">
+                    <p class="profile-details-name">{{ user.name }}</p>
+                </div>
+                <div class="profile-details-middle">
+                    @let status = presence.getStatus(user.id);
+                    <app-status-dot [userId]="user.id" [inline]="true" />
+                    <p class="status-text" [class.online-text]="status === 'online'" [class.away-text]="status === 'away'">
+                        {{ statusLabels[status] }}
+                    </p>
+                </div>
             </div>
-        </div>
-        <div class="profile-details-mail gap-15">
-            <div>
-                <img src="/img/icons/mail2.png" alt="">
-                <p>E-Mail-Adresse</p>
+            <div class="profile-details-mail gap-15">
+                <div>
+                    <img src="/img/icons/mail2.png" alt="">
+                    <p>E-Mail-Adresse</p>
+                </div>
+                <a href="mailto:{{ user.email }}">{{ user.email }}</a>
             </div>
-            <a href="mailto:{{ user.email }}">{{ user.email }}</a>
         </div>
 
         <div class="profile-message">
